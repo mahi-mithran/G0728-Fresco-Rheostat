@@ -1,0 +1,50 @@
+import { LEVELS } from './levels.js';
+import { CHARGES } from './charges.js';
+import { posOn } from './conveyors.js';
+import { speedOf } from './rheostats.js';
+import { stiffness } from './plaster.js';
+const W = 960, H = 540;
+export class Renderer {
+  constructor(c) { this.x = c.getContext('2d'); }
+  draw(s) {
+    const x = this.x, lv = LEVELS[s.level], th = lv.theme, d = s.dread, sel = s.dials[s.sel];
+    x.save(); x.clearRect(0, 0, W, H);
+    if (s.fx.shake > 0 && !s.reduced) x.translate((Math.random() - 0.5) * s.fx.shake * 10, (Math.random() - 0.5) * s.fx.shake * 10);
+    let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.bg[0]); g.addColorStop(1, th.bg[1]); x.fillStyle = g; x.fillRect(-20, -20, W + 40, H + 40);
+    x.strokeStyle = 'rgba(255,255,255,.05)'; x.lineWidth = 2;
+    for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(W / 2, -40); x.quadraticCurveTo(i * 120, H * 0.6, i * 120, H); x.stroke(); }
+    for (let i = 0; i < 5; i++) this.face(120 + i * 180, 62, d.faces, sel.x);
+    const R = lv.lantern * d.flick; g = x.createRadialGradient(sel.x, sel.y, R * 0.2, sel.x, sel.y, R);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)'); x.fillStyle = g; x.fillRect(-20, -20, W + 40, H + 40);
+    const lit = d.black > 0 ? 0.05 : 1; x.globalAlpha = lit;
+    for (const r of Object.values(s.net)) {
+      x.lineWidth = 12; x.strokeStyle = '#2a2118'; x.beginPath(); x.moveTo(r.x1, r.y1); x.lineTo(r.x2, r.y2); x.stroke();
+      x.lineWidth = 3; x.strokeStyle = th.glow; x.globalAlpha = lit * 0.7; x.setLineDash([10, 10]); x.lineDashOffset = s.reduced ? 0 : -s.t * speedOf(s.dials, r.id) / 4;
+      x.beginPath(); x.moveTo(r.x1, r.y1); x.lineTo(r.x2, r.y2); x.stroke(); x.setLineDash([]); x.globalAlpha = lit;
+    }
+    x.strokeStyle = th.glow; x.lineWidth = 4; x.beginPath(); x.arc(900, 270, 22, 0, 6.28); x.stroke();
+    for (const n of s.nodes) { const p = posOn(s.net[n.rail], n.p), c = CHARGES[n.charge]; x.fillStyle = c.color; x.strokeStyle = '#000'; x.lineWidth = 2; x.beginPath(); x.arc(p.x, p.y, 10, 0, 6.28); x.fill(); x.stroke(); x.fillStyle = '#fff'; x.font = '12px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c.sym, p.x, p.y + 1); }
+    x.globalAlpha = d.black > 0 ? 0.18 : 1; s.dials.forEach((dl, i) => this.dial(dl, i === s.sel)); x.globalAlpha = 1;
+    for (const p of s.fx.p) { x.globalAlpha = Math.max(0, p.l); x.fillStyle = p.c; x.fillRect(p.x, p.y, 3, 3); } x.globalAlpha = 1;
+    x.font = 'bold 15px Georgia,serif'; x.textAlign = 'center';
+    for (const f of s.fx.f) { x.globalAlpha = Math.min(1, f.l); x.fillStyle = f.color; x.fillText(f.text, f.x, f.y); } x.globalAlpha = 1;
+    if (d.black > 0) { x.fillStyle = 'rgba(0,0,0,.9)'; x.fillRect(-20, -20, W + 40, H + 40); x.fillStyle = '#9a8a6a'; x.fillText('Dark. Work from memory.', W / 2, 500); }
+    if (d.wt > 0) { x.font = 'italic 17px Georgia,serif'; x.fillStyle = 'rgba(240,225,190,' + Math.min(1, d.wt) + ')'; x.fillText(d.whisper, W / 2, 520); }
+    x.restore();
+  }
+  face(cx, cy, turn, tx) {
+    const x = this.x; x.globalAlpha = 0.18 + turn * 0.35; x.fillStyle = '#cdb68e'; x.beginPath(); x.ellipse(cx, cy, 32, 44, 0, 0, 6.28); x.fill();
+    x.fillStyle = '#120a06'; for (const e of [-11, 11]) { x.beginPath(); x.ellipse(cx + e, cy - 6, 6, 4, 0, 0, 6.28); x.fill(); }
+    x.fillStyle = '#e8dcc0'; for (const e of [-11, 11]) { x.beginPath(); x.arc(cx + e + Math.max(-3, Math.min(3, (tx - cx) / 120)) * turn, cy - 6, 1.5 + turn * 1.5, 0, 6.28); x.fill(); } x.globalAlpha = 1;
+  }
+  dial(d, sel) {
+    const x = this.x, st = stiffness(d), r = 34, a = Math.round(216 - st * 60), b = Math.round(190 - st * 30);
+    const g = x.createRadialGradient(d.x, d.y, 4, d.x, d.y, r + 10);
+    g.addColorStop(0, 'rgb(' + a + ',' + b + ',' + Math.round(150 + st * 20) + ')'); g.addColorStop(1, 'rgb(' + (a - 70) + ',' + (b - 70) + ',' + (110 + Math.round(st * 20)) + ')');
+    x.fillStyle = g; x.beginPath(); x.arc(d.x, d.y, r + 10, 0, 6.28); x.fill();
+    x.strokeStyle = d.locked ? '#777' : '#c9983a'; x.lineWidth = 6; x.beginPath(); x.arc(d.x, d.y, r, 0, 6.28); x.stroke();
+    if (sel) { x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(d.x, d.y, r + 14, 0, 6.28); x.stroke(); }
+    const ang = (-225 + d.value * 270) * Math.PI / 180; x.strokeStyle = '#2b1d0c'; x.lineWidth = 4; x.beginPath(); x.moveTo(d.x, d.y); x.lineTo(d.x + Math.cos(ang) * (r - 6), d.y + Math.sin(ang) * (r - 6)); x.stroke();
+    x.fillStyle = '#e8d9a8'; x.font = 'bold 12px Georgia,serif'; x.textAlign = 'center'; x.fillText(d.id + (d.locked ? ' LOCKED' : ' ' + Math.round(d.value * 100) + '%'), d.x, d.y + r + 24);
+  }
+}

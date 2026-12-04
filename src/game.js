@@ -1,0 +1,72 @@
+import { LEVELS } from './levels.js';
+import { makeDials, adjust, speedOf } from './rheostats.js';
+import { makeNet, moveNodes, posOn } from './conveyors.js';
+import { arcPairs } from './charges.js';
+import { dry, refill } from './plaster.js';
+import { makeDread, bump, whisper, updateDread } from './dread.js';
+
+const WHISPERS = ['Something shifts above you.', 'The painted eyes follow your lantern.', 'Plaster creaks under the scaffold.', 'Do not let them touch.'];
+export function loadLevel(s, i) {
+  const lv = LEVELS[i];
+  Object.assign(s, { level: i, health: 100, t: 0, timeLeft: lv.time, delivered: 0, total: lv.nodes.length, dials: makeDials(lv), sel: 0, supply: lv.refills || 0,
+    nodes: [], pending: lv.nodes.map((n, k) => ({ ...n, id: k })), net: makeNet(lv), dread: makeDread(), cd: {}, clean: true, cause: '', reason: '',
+    levelScore: s.score, fx: { p: [], f: [], shake: 0 }, doneT: 0, bonus: 0 });
+  whisper(s.dread, i === 0 ? 'Turn the brass dial before the plaster sets.' : WHISPERS[i % 4]);
+}
+export function createState() { const s = { scene: 'menu', score: 0, reduced: false }; loadLevel(s, 0); return s; }
+const burst = (s, x, y, c, n = 12) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 40 + Math.random() * 90; s.fx.p.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0.7, c }); } };
+const float = (s, x, y, text, color) => s.fx.f.push({ x, y, text, color, l: 1.6 });
+function hurt(s, amt, cause, x, y, label) {
+  s.health -= amt; s.cause = cause; s.clean = false; bump(s.dread, cause === 'arcs' ? 0.18 : 0.14);
+  s.fx.shake = 0.6; burst(s, x, y, cause === 'arcs' ? '#9fd2ff' : '#ffb347'); float(s, x, y - 16, label, '#ff8a80');
+  whisper(s.dread, cause === 'arcs' ? 'Like charges shriek on the same rail.' : 'Tiles grind together. It hears you.');
+}
+export function step(s, dt) {
+  const lv = LEVELS[s.level];
+  s.t += dt; s.timeLeft -= dt;
+  for (const d of dry(s.dials, dt)) { whisper(s.dread, 'The plaster sets. ' + d.id + ' will not move.'); float(s, d.x, d.y - 48, 'LOCKED', '#ddd'); }
+  for (const e of moveNodes(s, dt, r => speedOf(s.dials, r))) {
+    if (e.type === 'deliver') { s.delivered++; s.score += 100; burst(s, e.x, e.y, '#ffe28a'); float(s, e.x, e.y - 20, '+100', '#ffe28a'); }
+    else hurt(s, lv.hit, 'collisions', e.x, e.y, 'COLLISION');
+  }
+  for (const [a] of arcPairs(s)) { const q = posOn(s.net[a.rail], a.p); hurt(s, lv.arc, 'arcs', q.x, q.y, 'ARC'); }
+  updateDread(s.dread, dt, lv, s.health, s.reduced, s.t, lv.finale && s.total - s.delivered <= 4);
+  for (const p of s.fx.p) { p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt; }
+  s.fx.p = s.fx.p.filter(p => p.l > 0);
+  for (const f of s.fx.f) { f.y -= 20 * dt; f.l -= dt; }
+  s.fx.f = s.fx.f.filter(f => f.l > 0); s.fx.shake = Math.max(0, s.fx.shake - dt * 2);
+  if (s.health <= 0) { s.health = 0; s.scene = 'over'; s.reason = s.cause; }
+  else if (s.delivered >= s.total) {
+    s.bonus = Math.round(s.timeLeft * 5) + (s.clean ? 200 : 0) + Math.round(s.health * 2);
+    s.score += s.bonus; s.scene = s.level >= LEVELS.length - 1 ? 'win' : 'levelDone'; s.doneT = 5;
+  } else if (s.timeLeft <= 0) { s.timeLeft = 0; s.scene = 'over'; s.reason = 'time'; }
+}
+export class Game {
+  constructor(ui, renderer) { this.ui = ui; this.rd = renderer; this.s = createState(); this.shown = null; this.last = 0; this.running = false; }
+  run() { // the only requestAnimationFrame loop; run() is idempotent
+    if (this.running) return; this.running = true;
+    const f = ts => { const dt = Math.min(0.05, (ts - this.last) / 1000 || 0); this.last = ts; this.tick(dt); this.rd.draw(this.s); this.ui.hud(this.s); requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
+  tick(dt) {
+    const s = this.s;
+    if (s.scene === 'playing') step(s, dt);
+    else if (s.scene === 'levelDone') { s.doneT -= dt; if (s.doneT <= 0) this.next(); }
+    if (s.scene !== this.shown) { this.shown = s.scene; this.ui.scene(s); }
+  }
+  start() { const r = this.s.reduced; this.s = createState(); this.s.reduced = r; this.s.scene = 'playing'; }
+  next() { const s = this.s; if (s.level + 1 >= LEVELS.length) s.scene = 'win'; else { loadLevel(s, s.level + 1); s.scene = 'playing'; } }
+  resetLevel() { const s = this.s, sc = s.levelScore; s.score = sc; loadLevel(s, s.level); s.scene = 'playing'; }
+  act(name, arg) {
+    const s = this.s, play = s.scene === 'playing';
+    if (name === 'start' || name === 'restart') this.start();
+    else if (name === 'continue') this.next();
+    else if (name === 'menu') s.scene = 'menu';
+    else if (name === 'toggleFx') s.reduced = !s.reduced;
+    else if (name === 'pause') { if (play) s.scene = 'paused'; else if (s.scene === 'paused') s.scene = 'playing'; }
+    else if (name === 'reset' && (play || s.scene === 'paused' || s.scene === 'over')) this.resetLevel();
+    else if (play && name === 'select') s.sel = ((arg >= 100 ? arg - 100 : s.sel + arg) + s.dials.length) % s.dials.length;
+    else if (play && name === 'adjust') { if (!adjust(s.dials[s.sel], arg.dir, arg.fine)) { const d = s.dials[s.sel]; float(s, d.x, d.y - 48, 'LOCKED', '#ddd'); } }
+    else if (play && name === 'refill') { const d = s.dials[s.sel]; if (refill(s)) float(s, d.x, d.y - 48, 'FRESH PLASTER', '#e8d9a8'); }
+  }
+}

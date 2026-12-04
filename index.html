@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[G0728] Fresco Rheostat</title><link rel="stylesheet" href="styles/main.css"></head>
+<body data-theme="0"><main id="app">
+<header id="hud"><span>Chapel <b id="hLevel"></b> <em id="lvName"></em></span><span>Score <b id="hScore"></b></span><span>Nerve <b id="hHealth"></b></span><span>Time <b id="hTime"></b></span><span>Delivered <b id="hNodes"></b></span><span>Plaster <b id="hSupply"></b></span><span>Dread <meter id="hDread" min="0" max="1" value="0"></meter></span></header>
+<div id="stage"><canvas id="cv" width="960" height="540" tabindex="0" aria-label="Dome scaffold with conveyor rails and brass dials"></canvas>
+<section class="ov" id="menu"><div class="box"><h1>Fresco Rheostat</h1><p>A night on the dome scaffold. Steer tiles along the rails with brass dials before the plaster sets.</p>
+<p class="note">Content note: dim and tense. No gore, no flashing.</p>
+<ul><li>Up/Down or Tab: choose dial. Left/Right or A/D: speed (Shift = fine)</li><li>Space: fresh plaster. R: reset level. Esc: pause</li><li>Mouse: click a dial, drag or scroll to turn it</li><li>Rule: tiles must never touch, and like charges (same symbol) must never share a rail.</li></ul>
+<button data-act="start">Start</button></div></section>
+<section class="ov" id="paused" hidden><div class="box"><h2>Paused</h2><button data-act="pause">Resume</button><button data-act="reset">Reset level</button><button data-act="menu">Menu</button></div></section>
+<section class="ov" id="levelDone" hidden><div class="box"><h2>Chapel finished</h2><p id="doneTxt"></p><button data-act="continue">Continue</button></div></section>
+<section class="ov" id="over" hidden><div class="box"><h2>The dome wins</h2><p id="overTxt"></p><button data-act="reset">Reset level</button><button data-act="restart">Restart</button><button data-act="menu">Menu</button></div></section>
+<section class="ov" id="win" hidden><div class="box" id="winBox"><h2>You survived the night</h2><p id="winTxt"></p><button data-act="restart">Play again</button><button data-act="menu">Menu</button></div></section></div>
+<nav id="touch" aria-label="Touch controls"><button data-act="reset">Reset</button><button data-act="pause">Pause</button><button data-act="refill">Plaster</button><button id="prevB" data-act="select-prev">Dial -</button><button data-act="select-next">Dial +</button><button data-act="slower">Slower</button><button data-act="faster">Faster</button><label><input type="checkbox" id="fx"> Reduced effects</label></nav>
+</main><script type="module" src="src/main.js"></script></body></html>
