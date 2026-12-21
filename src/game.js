@@ -103,7 +103,11 @@ export class Game {
     else if (name === 'toggleFx') s.reduced = !s.reduced;
     else if (name === 'pause') { if (play) s.scene = 'paused'; else if (s.scene === 'paused') s.scene = 'playing'; }
     else if (name === 'reset' && (play || s.scene === 'paused' || s.scene === 'over')) this.resetLevel();
-    else if (play && name === 'select') { s.sel = ((arg >= 100 ? arg - 100 : s.sel + arg) + s.dials.length) % s.dials.length; s.sfx?.push('select'); }
+    else if (play && name === 'select') {
+      if (arg >= 100) { const idx = arg - 100; if (idx < 0 || idx >= s.dials.length) return; s.sel = idx; }
+      else s.sel = (s.sel + arg + s.dials.length) % s.dials.length;
+      s.sfx?.push('select');
+    }
     else if (play && name === 'adjust') { if (adjust(s.dials[s.sel], arg.dir, arg.fine)) s.sfx?.push('tick'); else { const d = s.dials[s.sel]; float(s, d.x, d.y - 48, 'LOCKED', '#ddd'); s.sfx?.push('locked'); } }
     else if (play && name === 'refill') {
       const d = s.dials[s.sel];

@@ -230,5 +230,17 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(blackoutFrac({ black: 2 }, lv) === 0.5 && blackoutFrac({ black: 0 }, lv) === 0, 'F20: blackoutFrac returns remaining darkness ratio');
 }
 
+// Feature 21: Direct dial selection bounds safety
+{
+  const g = new Game({ scene() {}, hud() {} }, { draw() {} });
+  g.start(); loadLevel(g.s, 1); g.s.scene = 'playing'; // 3 dials
+  g.act('select', 102);
+  ok(g.s.sel === 2, 'F21: direct key selects dial D3 (index 2)');
+  g.act('select', 104);
+  ok(g.s.sel === 2, 'F21: out-of-range direct dial key is safely ignored');
+  g.act('select', 1);
+  ok(g.s.sel === 0, 'F21: relative select still wraps cleanly');
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');
 process.exit(fails ? 1 : 0);

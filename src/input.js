@@ -3,15 +3,23 @@ export class Input {
   constructor(canvas, root, handler, getScene) {
     const K = { ArrowLeft: -1, a: -1, A: -1, ArrowRight: 1, d: 1, D: 1 };
     addEventListener('keydown', e => {
-      const sc = getScene();
-      if (e.key === 'Escape') return handler('pause');
+      const sc = getScene(), k = e.key;
+      if (k === 'Escape' || k === 'p' || k === 'P') return handler('pause');
+      if (k === 'm' || k === 'M') return handler('mute');
+      if (k === 'h' || k === 'H') return handler('toggleHelp');
+      if (k === 'Enter' || (sc === 'levelDone' && k === ' ')) {
+        if (sc === 'levelDone') { e.preventDefault(); return handler('continue'); }
+        if (sc === 'over' && k === 'Enter') { e.preventDefault(); return handler('reset'); }
+        if (sc === 'menu' && k === 'Enter') { e.preventDefault(); return handler('start'); }
+      }
       if (sc !== 'playing') return;
-      if (e.key in K) { e.preventDefault(); handler('adjust', { dir: K[e.key], fine: e.shiftKey }); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); handler('select', -1); }
-      else if (e.key === 'ArrowDown') { e.preventDefault(); handler('select', 1); }
-      else if (e.key === 'Tab') { e.preventDefault(); handler('select', e.shiftKey ? -1 : 1); }
-      else if (e.key === ' ') { e.preventDefault(); handler('refill'); }
-      else if (e.key === 'r' || e.key === 'R') handler('reset');
+      if (k >= '1' && k <= '9') { e.preventDefault(); handler('select', 100 + (Number(k) - 1)); }
+      else if (k in K) { e.preventDefault(); handler('adjust', { dir: K[k], fine: e.shiftKey }); }
+      else if (k === 'ArrowUp') { e.preventDefault(); handler('select', -1); }
+      else if (k === 'ArrowDown') { e.preventDefault(); handler('select', 1); }
+      else if (k === 'Tab') { e.preventDefault(); handler('select', e.shiftKey ? -1 : 1); }
+      else if (k === ' ') { e.preventDefault(); handler('refill'); }
+      else if (k === 'r' || k === 'R') handler('reset');
     });
     const T = { 'select-prev': ['select', -1], 'select-next': ['select', 1], slower: ['adjust', { dir: -1, fine: false }], faster: ['adjust', { dir: 1, fine: false }] };
     root.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const t = T[b.dataset.act]; if (t) handler(t[0], t[1]); else handler(b.dataset.act); });

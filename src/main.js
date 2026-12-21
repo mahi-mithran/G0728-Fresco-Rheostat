@@ -77,6 +77,7 @@ const disarm = () => {
 new Input($('cv'), document.body, (n, a) => {
   if (n === 'mute') { audio.toggleMute(); syncMuteBtn(); return; }
   if (n === 'ambience') { audio.toggleAmbience(); syncMuteBtn(); return; }
+  if (n === 'toggleHelp') { const kh = $('keyHint'); if (kh) kh.hidden = !kh.hidden; return; }
   if (n === 'pick') { audio.unlock(); const i = game.s.dials.findIndex(d => Math.hypot(d.x - a.x, d.y - a.y) < 48); if (i >= 0) game.act('select', 100 + i); return; }
   audio.unlock();
   if (n === 'restart' && game.s.scene === 'over' && game.s.level > 0) {
