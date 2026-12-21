@@ -1,6 +1,6 @@
 import { LEVELS } from './levels.js';
 import { CHARGES } from './charges.js';
-import { posOn, railMid } from './conveyors.js';
+import { posOn, railMid, collisionWarnings } from './conveyors.js';
 import { speedOf, speedBand, turnScale, dialsForRail } from './rheostats.js';
 import { stiffness } from './plaster.js';
 const W = 960, H = 540;
@@ -62,6 +62,17 @@ export class Renderer {
         x.beginPath(); x.arc(tr.x, tr.y, 3 + a * 4.5, 0, 6.28); x.fill();
       }
       x.globalAlpha = lit;
+    }
+    for (const w of collisionWarnings(s)) {
+      const pa = posOn(s.net[w.a.rail], w.a.p), pb = posOn(s.net[w.b.rail], w.b.p);
+      const pulse = s.reduced ? 0.8 : 0.45 + 0.45 * Math.abs(Math.sin(s.t * (6 + w.urgency * 8)));
+      x.save(); x.globalAlpha = lit * pulse * (0.4 + w.urgency * 0.6);
+      x.strokeStyle = w.urgency > 0.6 ? '#ff6b6b' : '#ffb347'; x.lineWidth = 2.5;
+      x.beginPath(); x.moveTo(pa.x, pa.y); x.lineTo(pb.x, pb.y); x.stroke();
+      for (const q of [pa, pb]) { x.beginPath(); x.arc(q.x, q.y, 15 + w.urgency * 4, 0, 6.28); x.stroke(); }
+      x.fillStyle = w.urgency > 0.6 ? '#ff9f9f' : '#ffd166'; x.font = 'bold 10px monospace'; x.textAlign = 'center';
+      x.fillText('!', (pa.x + pb.x) / 2, (pa.y + pb.y) / 2 - 14);
+      x.restore();
     }
     for (const n of s.nodes) { const p = posOn(s.net[n.rail], n.p), c = CHARGES[n.charge]; x.fillStyle = c.color; x.strokeStyle = '#000'; x.lineWidth = 2; x.beginPath(); x.arc(p.x, p.y, 10, 0, 6.28); x.fill(); x.stroke(); x.fillStyle = '#fff'; x.font = '12px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c.sym, p.x, p.y + 1); }
     x.globalAlpha = d.black > 0 ? 0.18 : 1;

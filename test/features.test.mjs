@@ -1,6 +1,6 @@
 import { createState, loadLevel, step } from '../src/game.js';
 import { adjust, smoothDials, speedBand, turnScale, dialsForRail, speedOf } from '../src/rheostats.js';
-import { railMid } from '../src/conveyors.js';
+import { railMid, collisionWarnings } from '../src/conveyors.js';
 
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -75,6 +75,16 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(s.fx.trails.length === 0, 'F06: reduced effects clears and suppresses node trails');
   s.reduced = false; s.dials[0].value = 0; step(s, 0.05);
   ok(s.fx.trails.length === 0, 'F06: stopped rail emits no movement trail');
+}
+
+// Feature 07: Collision proximity warning indicators
+{
+  const s = createState(); loadLevel(s, 0);
+  s.nodes = [{ id: 1, rail: 'f0', charge: 0, p: 100 }, { id: 2, rail: 'f0', charge: 1, p: 136 }, { id: 3, rail: 'f1', charge: 0, p: 105 }];
+  const ws = collisionWarnings(s, 72);
+  ok(ws.length === 1 && ws[0].dist === 36 && Math.abs(ws[0].urgency - 0.5) < 0.01, 'F07: detects same-rail nodes within warning range with urgency');
+  s.nodes[1].p = 250;
+  ok(collisionWarnings(s, 72).length === 0, 'F07: distant or separate-rail nodes emit no warning');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');

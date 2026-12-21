@@ -6,6 +6,18 @@ export function posOn(r, p) {
 export function railMid(r) {
   return { x: (r.x1 + r.x2) / 2, y: (r.y1 + r.y2) / 2, ang: Math.atan2(r.y2 - r.y1, r.x2 - r.x1) };
 }
+export function collisionWarnings(s, range = 72) {
+  const out = [], by = {};
+  for (const n of s.nodes) (by[n.rail] ??= []).push(n);
+  for (const l of Object.values(by)) {
+    l.sort((a, b) => a.p - b.p);
+    for (let i = 1; i < l.length; i++) {
+      const dist = l[i].p - l[i - 1].p;
+      if (dist < range) out.push({ a: l[i - 1], b: l[i], dist, urgency: Math.min(1, Math.max(0, 1 - dist / range)) });
+    }
+  }
+  return out;
+}
 export function moveNodes(s, dt, speedOf) {
   const ev = [];
   s.pending = s.pending.filter(n => {
