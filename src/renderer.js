@@ -3,6 +3,7 @@ import { CHARGES, sameChargeRisks } from './charges.js';
 import { posOn, railMid, collisionWarnings, upcomingSpawns } from './conveyors.js';
 import { speedOf, speedBand, turnScale, dialsForRail } from './rheostats.js';
 import { stiffness, dryRemain, plasterPhase, canRefill } from './plaster.js';
+import { vignetteAlpha } from './dread.js';
 const W = 960, H = 540;
 export class Renderer {
   constructor(c) { this.x = c.getContext('2d'); }
@@ -16,7 +17,17 @@ export class Renderer {
     const lx = s.fx.selX ?? sel.x, ly = s.fx.selY ?? sel.y;
     for (let i = 0; i < 5; i++) this.face(120 + i * 180, 62, d.faces, lx);
     const R = lv.lantern * d.flick; g = x.createRadialGradient(lx, ly, R * 0.2, lx, ly, R);
-    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)'); x.fillStyle = g; x.fillRect(-20, -20, W + 40, H + 40);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + vignetteAlpha(s.health, d.v, s.reduced).toFixed(2) + ')'); x.fillStyle = g; x.fillRect(-20, -20, W + 40, H + 40);
+    if (!s.reduced) {
+      x.save(); x.fillStyle = th.glow;
+      for (let i = 0; i < 18; i++) {
+        const mx = (i * 57 + s.t * (6 + (i % 5) * 2)) % W;
+        const my = (i * 83 + Math.sin(s.t * 0.5 + i) * 18 + H) % H;
+        x.globalAlpha = 0.08 + 0.08 * Math.sin(s.t * 1.3 + i * 1.7);
+        x.beginPath(); x.arc(mx, my, 1.4 + (i % 3) * 0.6, 0, 6.28); x.fill();
+      }
+      x.restore();
+    }
     const lit = d.black > 0 ? 0.05 : 1; x.globalAlpha = lit;
     for (const r of Object.values(s.net)) {
       const active = sel.rails.includes(r.id), sp = speedOf(s.dials, r.id), cnt = dialsForRail(s.dials, r.id).length;
@@ -122,7 +133,15 @@ export class Renderer {
     x.font = 'bold 15px Georgia,serif'; x.textAlign = 'center';
     for (const f of s.fx.f) { x.globalAlpha = Math.min(1, f.l); x.fillStyle = f.color; x.fillText(f.text, f.x, f.y); } x.globalAlpha = 1;
     if (d.black > 0) { x.fillStyle = 'rgba(0,0,0,.9)'; x.fillRect(-20, -20, W + 40, H + 40); x.fillStyle = '#9a8a6a'; x.fillText('Dark. Work from memory.', W / 2, 500); }
-    if (d.wt > 0) { x.font = 'italic 17px Georgia,serif'; x.fillStyle = 'rgba(240,225,190,' + Math.min(1, d.wt) + ')'; x.fillText(d.whisper, W / 2, 520); }
+    if (d.wt > 0) {
+      const wa = Math.min(1, d.wt);
+      x.save(); x.font = 'italic 16px Georgia,serif'; x.textAlign = 'center';
+      const tw = Math.min(W - 40, x.measureText(d.whisper).width + 26);
+      x.globalAlpha = wa * 0.72; x.fillStyle = '#0d0703'; x.fillRect(W / 2 - tw / 2, 502, tw, 26);
+      x.strokeStyle = th.glow; x.globalAlpha = wa * 0.35; x.lineWidth = 1; x.strokeRect(W / 2 - tw / 2, 502, tw, 26);
+      x.globalAlpha = wa; x.fillStyle = 'rgba(245,232,200,1)'; x.fillText(d.whisper, W / 2, 520);
+      x.restore();
+    }
     x.restore();
   }
   face(cx, cy, turn, tx) {

@@ -1,6 +1,7 @@
 import { Game, createState, loadLevel, step } from '../src/game.js';
 import { LEVELS } from '../src/levels.js';
 import { AudioEngine } from '../src/audio.js';
+import { dreadTier, vignetteAlpha } from '../src/dread.js';
 import { adjust, smoothDials, speedBand, turnScale, dialsForRail, speedOf } from '../src/rheostats.js';
 import { railMid, collisionWarnings, upcomingSpawns } from '../src/conveyors.js';
 import { sameChargeRisks } from '../src/charges.js';
@@ -212,6 +213,13 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ae.updateAmbience(0, false, false);
   ae.toggleAmbience();
   ok(ae.ambienceOn === a0, 'F18: updateAmbience runs safely without AudioContext');
+}
+
+// Feature 19: Improved horror ambience helpers
+{
+  ok(dreadTier(0.1) === 'CALM' && dreadTier(0.4) === 'UNEASY' && dreadTier(0.7) === 'WATCHED' && dreadTier(0.9) === 'DREAD', 'F19: dreadTier classifies horror tension levels');
+  ok(vignetteAlpha(20, 0.9, false) > vignetteAlpha(100, 0, false), 'F19: vignette tightens as dread rises and nerve falls');
+  ok(vignetteAlpha(10, 1, true) === 0.68, 'F19: reduced effects holds vignette steady');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');

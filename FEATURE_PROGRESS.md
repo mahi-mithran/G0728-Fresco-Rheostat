@@ -26,8 +26,8 @@
 | 15 | Pause screen status snapshot & controls quick-ref | done | `313edda` | pushed | 24/24 main + 47/47 feat + PW ok |
 | 16 | Safe restart & reset level interaction | done | `bb25773` | pushed | 24/24 main + 48/48 feat |
 | 17 | Procedural Web Audio SFX engine with mute toggle | done | `e77cdfa` | pushed | 24/24 main + 50/50 feat + PW ok |
-| 18 | Optional atmospheric drone & dread audio | done | (this commit) | pending push | 24/24 main + 52/52 feat |
-| 19 | Improved horror ambience & dome atmosphere | pending | — | — | — |
+| 18 | Optional atmospheric drone & dread audio | done | `7e7f5de` | pushed | 24/24 main + 52/52 feat |
+| 19 | Improved horror ambience & dome atmosphere | done | (this commit) | pending push | 24/24 main + 55/55 feat |
 | 20 | Blackout visual feedback & memory guides | pending | — | — | — |
 | 21 | Keyboard control improvements | pending | — | — | — |
 | 22 | Mobile touch-control improvements | pending | — | — | — |
@@ -37,5 +37,5 @@
 
 ## Notes
 
-- Next feature to implement: **Feature 19** (Improved horror ambience & dome atmosphere).
+- Next feature to implement: **Feature 20** (Blackout visual feedback & memory guides).
 - All original six levels, dial math, conveyor speeds, collision/arc rules, plaster locking/refills, horror atmosphere, controls, and reduced-effects support are preserved unchanged.
