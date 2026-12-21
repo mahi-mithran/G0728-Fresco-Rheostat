@@ -14,6 +14,8 @@ const TIP = {
   time: 'Tip: raise the trunk dial slightly once tiles clear the merge.',
 };
 const stats = loadStats();
+let lastSr = '';
+const announce = msg => { const el = $('sr'); if (!el || !msg || msg === lastSr) return; lastSr = msg; el.textContent = msg; };
 const renderMenuStats = () => {
   const el = $('menuStats'); if (!el) return;
   if (!stats.runs && !stats.bestScore && !stats.totalDelivered) { el.textContent = ''; return; }
@@ -23,6 +25,11 @@ const ui = {
   scene(s) {
     OV.forEach(n => { $(n).hidden = n !== s.scene; });
     document.body.dataset.theme = String(s.level);
+    if (s.scene === 'playing') announce('Chapel ' + (s.level + 1) + ': ' + LEVELS[s.level].name);
+    else if (s.scene === 'paused') announce('Game paused');
+    else if (s.scene === 'levelDone') announce('Chapel ' + (s.level + 1) + ' cleared. Bonus ' + s.bonus);
+    else if (s.scene === 'over') announce('Run over. ' + (REASON[s.reason] || ''));
+    else if (s.scene === 'win') announce('Victory. Final score ' + s.score);
     if (s.scene === 'menu') renderMenuStats();
     if (s.scene === 'paused') {
       $('pauseStats').innerHTML = '<span>Chapel</span><b>' + (s.level + 1) + ' · ' + LEVELS[s.level].name + '</b>'
@@ -81,7 +88,10 @@ const syncMuteBtn = () => {
 };
 syncMuteBtn();
 const game = new Game(ui, new Renderer($('cv')));
-game.s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; $('fx').checked = game.s.reduced;
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+game.s.reduced = rmq.matches; $('fx').checked = game.s.reduced;
+rmq.addEventListener?.('change', e => syncFx(e.matches));
+document.addEventListener('visibilitychange', () => { if (document.hidden && game.s.scene === 'playing') { game.act('pause'); announce('Paused while tab hidden'); } });
 let toastTimer = null, armedBtn = null, armTimer = null;
 const showToast = msg => {
   const el = $('toast'); if (!el) return;

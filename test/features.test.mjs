@@ -263,5 +263,19 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(r1.newRecord && !r2.newRecord && st.bestScore === 1200 && st.runs === 2 && st.wins === 1, 'F24: run end tracks high score, runs, and wins');
 }
 
+// Feature 25: Renderer background layer caching
+{
+  const fakeCtx = () => ({ clearRect() {}, save() {}, restore() {}, translate() {}, rotate() {}, beginPath() {}, moveTo() {}, lineTo() {}, quadraticCurveTo() {}, arc() {}, ellipse() {}, stroke() {}, fill() {}, fillRect() {}, strokeRect() {}, fillText() {}, setLineDash() {}, drawImage() {}, measureText: t => ({ width: t.length * 7 }), createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }) });
+  const { Renderer } = await import('../src/renderer.js');
+  const r = new Renderer({ getContext: fakeCtx });
+  const s = createState(); loadLevel(s, 0);
+  r.draw(s);
+  const c0 = r.bg;
+  r.draw(s);
+  ok(r.bgLevel === 0 && r.bg === c0, 'F25: Renderer caches dome background layer per chapel');
+  loadLevel(s, 1); r.draw(s);
+  ok(r.bgLevel === 1 && (typeof document === 'undefined' || r.bg !== c0), 'F25: Renderer refreshes cached layer when chapel changes');
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');
 process.exit(fails ? 1 : 0);

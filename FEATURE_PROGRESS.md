@@ -32,10 +32,10 @@
 | 21 | Keyboard control improvements | done | `5c3c756` | pushed | 24/24 main + 61/61 feat |
 | 22 | Mobile touch-control improvements | done | `05ec6a5` | pushed | 24/24 main + 63/63 feat + PW ok |
 | 23 | Responsive layout & canvas framing improvements | done | `5fa97ea` | pushed | 24/24 main + 63/63 feat + mobile PW ok |
-| 24 | Persistent best scores, chapel times & player statistics | done | (this commit) | pending push | 24/24 main + 66/66 feat + PW ok |
-| 25 | Accessibility, keyboard focus & performance optimizations | pending | — | — | — |
+| 24 | Persistent best scores, chapel times & player statistics | done | `9742186` | pushed | 24/24 main + 66/66 feat + PW ok |
+| 25 | Accessibility, keyboard focus & performance optimizations | done | (this commit) | pending push | 24/24 main + 68/68 feat + full PW ok |
 
 ## Notes
 
-- Next feature to implement: **Feature 25** (Accessibility, keyboard focus & performance optimizations).
+- All 25 features implemented and verified. Next step: push Feature 25 commit and verify repository state on GitHub.
 - All original six levels, dial math, conveyor speeds, collision/arc rules, plaster locking/refills, horror atmosphere, controls, and reduced-effects support are preserved unchanged.

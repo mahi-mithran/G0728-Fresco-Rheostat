@@ -93,7 +93,7 @@ export class Game {
   next() { const s = this.s; if (s.level + 1 >= LEVELS.length) s.scene = 'win'; else { loadLevel(s, s.level + 1); s.scene = 'playing'; } }
   resetLevel() {
     const s = this.s, sc = s.levelScore; s.score = sc; loadLevel(s, s.level); s.scene = 'playing';
-    float(s, 480, 120, 'CHAPEL RESET', '#ffe9a8');
+    float(s, 480, 200, 'CHAPEL RESET', '#ffe9a8');
   }
   act(name, arg) {
     const s = this.s, play = s.scene === 'playing';

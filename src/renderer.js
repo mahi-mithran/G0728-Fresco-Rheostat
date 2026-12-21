@@ -6,14 +6,30 @@ import { stiffness, dryRemain, plasterPhase, canRefill } from './plaster.js';
 import { vignetteAlpha, blackoutWarn, blackoutFrac } from './dread.js';
 const W = 960, H = 540;
 export class Renderer {
-  constructor(c) { this.x = c.getContext('2d'); }
+  constructor(c) { this.x = c.getContext('2d'); this.bgLevel = -1; this.bg = null; }
+  ensureBg(level, th) {
+    if (this.bgLevel === level && this.bg) return this.bg;
+    if (typeof document === 'undefined') return null;
+    const oc = document.createElement('canvas'); oc.width = W; oc.height = H;
+    const ox = oc.getContext('2d');
+    const g = ox.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.bg[0]); g.addColorStop(1, th.bg[1]);
+    ox.fillStyle = g; ox.fillRect(0, 0, W, H);
+    ox.strokeStyle = 'rgba(255,255,255,.05)'; ox.lineWidth = 2;
+    for (let i = 0; i < 9; i++) { ox.beginPath(); ox.moveTo(W / 2, -40); ox.quadraticCurveTo(i * 120, H * 0.6, i * 120, H); ox.stroke(); }
+    this.bgLevel = level; this.bg = oc; return oc;
+  }
   draw(s) {
     const x = this.x, lv = LEVELS[s.level], th = lv.theme, d = s.dread, sel = s.dials[s.sel];
     x.save(); x.clearRect(0, 0, W, H);
     if (s.fx.shake > 0 && !s.reduced) x.translate((Math.random() - 0.5) * s.fx.shake * 10, (Math.random() - 0.5) * s.fx.shake * 10);
-    let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.bg[0]); g.addColorStop(1, th.bg[1]); x.fillStyle = g; x.fillRect(-20, -20, W + 40, H + 40);
-    x.strokeStyle = 'rgba(255,255,255,.05)'; x.lineWidth = 2;
-    for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(W / 2, -40); x.quadraticCurveTo(i * 120, H * 0.6, i * 120, H); x.stroke(); }
+    const bg = this.ensureBg(s.level, th);
+    if (bg) x.drawImage(bg, 0, 0);
+    else {
+      const g0 = x.createLinearGradient(0, 0, 0, H); g0.addColorStop(0, th.bg[0]); g0.addColorStop(1, th.bg[1]); x.fillStyle = g0; x.fillRect(-20, -20, W + 40, H + 40);
+      x.strokeStyle = 'rgba(255,255,255,.05)'; x.lineWidth = 2;
+      for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(W / 2, -40); x.quadraticCurveTo(i * 120, H * 0.6, i * 120, H); x.stroke(); }
+    }
+    let g;
     const lx = s.fx.selX ?? sel.x, ly = s.fx.selY ?? sel.y;
     for (let i = 0; i < 5; i++) this.face(120 + i * 180, 62, d.faces, lx);
     const R = lv.lantern * d.flick; g = x.createRadialGradient(lx, ly, R * 0.2, lx, ly, R);
@@ -220,7 +236,11 @@ export class Renderer {
     x.strokeStyle = '#2b1d0c'; x.lineWidth = 4; x.beginPath(); x.moveTo(d.x, d.y); x.lineTo(d.x + Math.cos(ang) * (r - 6), d.y + Math.sin(ang) * (r - 6)); x.stroke();
     const scale = turnScale(d), phase = plasterPhase(d), remS = dryRemain(d);
     const sub = d.locked ? 'LOCKED' : Math.round(d.value * 100) + '% ' + band + (phase !== 'FRESH' && remS < 15 ? ' · ' + Math.ceil(remS) + 's' : '');
-    x.fillStyle = '#e8d9a8'; x.font = 'bold 12px Georgia,serif'; x.textAlign = 'center'; x.fillText(d.id + ' ' + sub, d.x, d.y + r + 24);
+    const labelText = d.id + ' ' + sub;
+    x.font = 'bold 12px Georgia,serif'; x.textAlign = 'center';
+    const lw = x.measureText(labelText).width + 10;
+    x.fillStyle = 'rgba(10,6,3,.72)'; x.fillRect(d.x - lw / 2, d.y + r + 11, lw, 16);
+    x.fillStyle = d.locked ? '#d9d9d9' : '#f3e5c0'; x.fillText(labelText, d.x, d.y + r + 24);
     if (sel && refillReady) {
       x.fillStyle = '#f2e8cc'; x.font = 'bold 10px monospace'; x.textAlign = 'center';
       x.fillText('SPACE: REFILL', d.x, d.y + r + 42);

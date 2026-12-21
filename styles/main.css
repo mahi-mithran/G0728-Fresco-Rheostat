@@ -20,6 +20,7 @@ button:hover{background:#3d2a12}button:active{transform:translateY(1px)}button:d
 #toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:4px 12px;background:rgba(21,13,6,.92);border:1px solid var(--accent);color:var(--ink);font-size:.86rem;pointer-events:none;z-index:5}#toast[hidden]{display:none}
 button.armed{background:#6b2618;border-color:#ff9b7a;color:#fff}
 button.mini{padding:2px 8px;margin:0;font-size:.76rem;border-radius:4px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #touch{display:none;flex-wrap:wrap;gap:4px;margin-top:6px}@media (pointer:coarse){#touch{display:flex}}
 #touch button{flex:1 1 76px;min-height:44px;touch-action:manipulation}
 #touchDial{align-self:center;font-family:monospace;white-space:nowrap}
