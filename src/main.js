@@ -4,6 +4,7 @@ import { Input } from './input.js';
 import { LEVELS } from './levels.js';
 import { AudioEngine } from './audio.js';
 import { canRefill } from './plaster.js';
+import { loadStats, recordChapelClear, recordRunEnd } from './storage.js';
 const $ = id => document.getElementById(id);
 const OV = ['menu', 'paused', 'levelDone', 'over', 'win'];
 const REASON = { collisions: 'Too many collisions. The tiles shattered.', arcs: 'Arc overload. Like charges shared a rail.', time: 'The night ran out before the fresco was done.' };
@@ -12,10 +13,17 @@ const TIP = {
   arcs: 'Tip: hold one feeder back with Shift + Left so matching symbols never share a rail.',
   time: 'Tip: raise the trunk dial slightly once tiles clear the merge.',
 };
+const stats = loadStats();
+const renderMenuStats = () => {
+  const el = $('menuStats'); if (!el) return;
+  if (!stats.runs && !stats.bestScore && !stats.totalDelivered) { el.textContent = ''; return; }
+  el.textContent = 'Best score: ' + stats.bestScore + ' · Wins: ' + stats.wins + '/' + stats.runs + ' · Tiles delivered: ' + stats.totalDelivered;
+};
 const ui = {
   scene(s) {
     OV.forEach(n => { $(n).hidden = n !== s.scene; });
     document.body.dataset.theme = String(s.level);
+    if (s.scene === 'menu') renderMenuStats();
     if (s.scene === 'paused') {
       $('pauseStats').innerHTML = '<span>Chapel</span><b>' + (s.level + 1) + ' · ' + LEVELS[s.level].name + '</b>'
         + '<span>Score</span><b>' + s.score + '</b>'
@@ -27,10 +35,12 @@ const ui = {
     }
     if (s.scene === 'levelDone') {
       const b = s.bonusBreak || { time: 0, clean: 0, nerve: 0 };
-      $('doneTxt').textContent = LEVELS[s.level].name + ' cleared. Bonus +' + s.bonus + ' (score ' + s.score + ').';
+      const ch = recordChapelClear(stats, s.level, s.t, s.clean, s.delivered);
+      $('doneTxt').textContent = LEVELS[s.level].name + ' cleared. Bonus +' + s.bonus + ' (score ' + s.score + ').' + (ch.newBest ? ' New best time: ' + ch.bestTime + 's!' : ' Best: ' + ch.bestTime + 's');
       $('doneBreak').innerHTML = '<span>Time bonus</span><b>+' + b.time + '</b><span>Clean run bonus</span><b>+' + b.clean + '</b><span>Nerve bonus</span><b>+' + b.nerve + '</b>';
     }
     if (s.scene === 'over') {
+      recordRunEnd(stats, s.score, false);
       $('overTxt').textContent = REASON[s.reason] || 'The dome claims you.';
       $('overStats').innerHTML = '<span>Chapel</span><b>' + (s.level + 1) + ' · ' + LEVELS[s.level].name + '</b>'
         + '<span>Delivered</span><b>' + s.delivered + ' / ' + s.total + '</b>'
@@ -39,7 +49,12 @@ const ui = {
         + '<span>Peak dread</span><b>' + Math.round((s.peakDread || 0) * 100) + '%</b>';
       $('overTip').textContent = TIP[s.reason] || 'Tip: watch incoming spawn pips at the rail entrances.';
     }
-    if (s.scene === 'win') $('winTxt').textContent = 'Dawn reaches the oculus. Final score ' + s.score + '.';
+    if (s.scene === 'win') {
+      recordChapelClear(stats, s.level, s.t, s.clean, s.delivered);
+      const rec = recordRunEnd(stats, s.score, true);
+      $('winTxt').textContent = 'Dawn reaches the oculus. Final score ' + s.score + (rec.newRecord ? ' (New best!)' : '.');
+      $('winStats').innerHTML = '<span>Best score</span><b>' + rec.bestScore + '</b><span>Runs won</span><b>' + stats.wins + ' / ' + stats.runs + '</b><span>Total delivered</span><b>' + stats.totalDelivered + '</b>';
+    }
     $('winBox').classList.toggle('glow', s.scene === 'win' && !s.reduced);
     const b = document.querySelector('#' + s.scene + ' button'); (b || $('cv')).focus();
   },

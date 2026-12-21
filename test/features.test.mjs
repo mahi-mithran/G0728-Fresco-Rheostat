@@ -2,6 +2,7 @@ import { Game, createState, loadLevel, step } from '../src/game.js';
 import { LEVELS } from '../src/levels.js';
 import { AudioEngine } from '../src/audio.js';
 import { dreadTier, vignetteAlpha, blackoutWarn, blackoutFrac } from '../src/dread.js';
+import { defaultStats, recordChapelClear, recordRunEnd } from '../src/storage.js';
 import { adjust, smoothDials, speedBand, turnScale, dialsForRail, speedOf } from '../src/rheostats.js';
 import { railMid, collisionWarnings, upcomingSpawns } from '../src/conveyors.js';
 import { sameChargeRisks } from '../src/charges.js';
@@ -248,6 +249,18 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(!canRefill(s, s.dials[0]), 'F22: refill button disabled when level has zero supply');
   loadLevel(s, 3); s.dials[0].locked = true;
   ok(canRefill(s, s.dials[0]), 'F22: refill button enabled when selected dial is locked and supply > 0');
+}
+
+// Feature 24: Persistent score & chapel stats logic
+{
+  const st = defaultStats();
+  const c1 = recordChapelClear(st, 0, 18.4, true, 3);
+  ok(c1.newBest && c1.bestTime === 18.4 && st.chapels[0].clean === true, 'F24: first chapel clear sets best time and clean flag');
+  const c2 = recordChapelClear(st, 0, 22.1, false, 3);
+  ok(!c2.newBest && st.chapels[0].bestTime === 18.4 && st.chapels[0].clean === true && st.totalDelivered === 6, 'F24: slower run preserves best time, clean flag, and adds delivered count');
+  const r1 = recordRunEnd(st, 1200, false);
+  const r2 = recordRunEnd(st, 900, true);
+  ok(r1.newRecord && !r2.newRecord && st.bestScore === 1200 && st.runs === 2 && st.wins === 1, 'F24: run end tracks high score, runs, and wins');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');

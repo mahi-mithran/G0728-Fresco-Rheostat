@@ -31,11 +31,11 @@
 | 20 | Blackout visual feedback & memory guides | done | `4fa450a` | pushed | 24/24 main + 58/58 feat |
 | 21 | Keyboard control improvements | done | `5c3c756` | pushed | 24/24 main + 61/61 feat |
 | 22 | Mobile touch-control improvements | done | `05ec6a5` | pushed | 24/24 main + 63/63 feat + PW ok |
-| 23 | Responsive layout & canvas framing improvements | done | (this commit) | pending push | 24/24 main + 63/63 feat + mobile PW ok |
-| 24 | Persistent best scores, chapel times & player statistics | pending | — | — | — |
+| 23 | Responsive layout & canvas framing improvements | done | `5fa97ea` | pushed | 24/24 main + 63/63 feat + mobile PW ok |
+| 24 | Persistent best scores, chapel times & player statistics | done | (this commit) | pending push | 24/24 main + 66/66 feat + PW ok |
 | 25 | Accessibility, keyboard focus & performance optimizations | pending | — | — | — |
 
 ## Notes
 
-- Next feature to implement: **Feature 24** (Persistent best scores, chapel times & player statistics).
+- Next feature to implement: **Feature 25** (Accessibility, keyboard focus & performance optimizations).
 - All original six levels, dial math, conveyor speeds, collision/arc rules, plaster locking/refills, horror atmosphere, controls, and reduced-effects support are preserved unchanged.
