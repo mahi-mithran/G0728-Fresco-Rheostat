@@ -3,6 +3,9 @@ export function posOn(r, p) {
   const t = Math.min(1, Math.max(0, p / r.len));
   return { x: r.x1 + (r.x2 - r.x1) * t, y: r.y1 + (r.y2 - r.y1) * t };
 }
+export function railMid(r) {
+  return { x: (r.x1 + r.x2) / 2, y: (r.y1 + r.y2) / 2, ang: Math.atan2(r.y2 - r.y1, r.x2 - r.x1) };
+}
 export function moveNodes(s, dt, speedOf) {
   const ev = [];
   s.pending = s.pending.filter(n => {

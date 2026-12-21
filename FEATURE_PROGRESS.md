@@ -12,8 +12,8 @@
 | 01 | Rheostat dial needle smoothing | done | `31331e3` | pushed | 24/24 main + 6/6 F01 + console ok |
 | 02 | Dial stiffness & speed-band feedback | done | `8746f62` | pushed | 24/24 main + 10/10 feat + PW ok |
 | 03 | Selected dial rail highlighting | done | `b01f4c5` | pushed | 24/24 main + 13/13 feat |
-| 04 | Smooth dial selection reticle & lantern pan | done | (this commit) | pending push | 24/24 main + 16/16 feat |
-| 05 | Conveyor live speed indicators | pending | — | — | — |
+| 04 | Smooth dial selection reticle & lantern pan | done | `64a2032` | pushed | 24/24 main + 16/16 feat |
+| 05 | Conveyor live speed indicators | done | (this commit) | pending push | 24/24 main + 19/19 feat |
 | 06 | Node movement trails | pending | — | — | — |
 | 07 | Collision proximity warning indicators | pending | — | — | — |
 | 08 | Same-charge arc warning lightning | pending | — | — | — |
@@ -37,5 +37,5 @@
 
 ## Notes
 
-- Next feature to implement: **Feature 05** (Conveyor live speed indicators).
+- Next feature to implement: **Feature 06** (Node movement trails).
 - All original six levels, dial math, conveyor speeds, collision/arc rules, plaster locking/refills, horror atmosphere, controls, and reduced-effects support are preserved unchanged.

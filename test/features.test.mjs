@@ -1,5 +1,6 @@
 import { createState, loadLevel, step } from '../src/game.js';
-import { adjust, smoothDials, speedBand, turnScale, dialsForRail } from '../src/rheostats.js';
+import { adjust, smoothDials, speedBand, turnScale, dialsForRail, speedOf } from '../src/rheostats.js';
+import { railMid } from '../src/conveyors.js';
 
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -50,6 +51,16 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(s.fx.selX > s.dials[0].x && s.fx.selX < s.dials[2].x, 'F04: lantern anchor pans smoothly toward newly selected dial');
   s.reduced = true; step(s, 0.05);
   ok(s.fx.selX === s.dials[2].x && s.fx.selY === s.dials[2].y, 'F04: reduced effects snaps lantern anchor instantly');
+}
+
+// Feature 05: Conveyor live speed indicators
+{
+  const s = createState(); loadLevel(s, 3);
+  const tMid = railMid(s.net.t);
+  ok(tMid.x === 710 && tMid.y === 270 && tMid.ang === 0, 'F05: railMid computes trunk rail center and angle');
+  const f1Mid = railMid(s.net.f1);
+  ok(Math.abs(f1Mid.x - 290) < 0.1 && f1Mid.ang !== 0, 'F05: railMid computes angled feeder midpoint');
+  ok(speedOf(s.dials, 'f1') === 60 && dialsForRail(s.dials, 'f1').length === 2, 'F05: shared rail speed product matches live badge math');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');

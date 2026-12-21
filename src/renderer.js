@@ -1,7 +1,7 @@
 import { LEVELS } from './levels.js';
 import { CHARGES } from './charges.js';
-import { posOn } from './conveyors.js';
-import { speedOf, speedBand, turnScale } from './rheostats.js';
+import { posOn, railMid } from './conveyors.js';
+import { speedOf, speedBand, turnScale, dialsForRail } from './rheostats.js';
 import { stiffness } from './plaster.js';
 const W = 960, H = 540;
 export class Renderer {
@@ -19,15 +19,32 @@ export class Renderer {
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)'); x.fillStyle = g; x.fillRect(-20, -20, W + 40, H + 40);
     const lit = d.black > 0 ? 0.05 : 1; x.globalAlpha = lit;
     for (const r of Object.values(s.net)) {
-      const active = sel.rails.includes(r.id);
+      const active = sel.rails.includes(r.id), sp = speedOf(s.dials, r.id), cnt = dialsForRail(s.dials, r.id).length;
       if (active) {
         x.lineWidth = 20; x.strokeStyle = th.glow; x.globalAlpha = lit * 0.22;
         x.beginPath(); x.moveTo(r.x1, r.y1); x.lineTo(r.x2, r.y2); x.stroke();
         x.globalAlpha = lit;
       }
       x.lineWidth = 12; x.strokeStyle = active ? '#3c2e1d' : '#2a2118'; x.beginPath(); x.moveTo(r.x1, r.y1); x.lineTo(r.x2, r.y2); x.stroke();
-      x.lineWidth = active ? 4 : 3; x.strokeStyle = active ? '#fff1c2' : th.glow; x.globalAlpha = lit * (active ? 0.92 : 0.65); x.setLineDash([10, 10]); x.lineDashOffset = s.reduced ? 0 : -s.t * speedOf(s.dials, r.id) / 4;
-      x.beginPath(); x.moveTo(r.x1, r.y1); x.lineTo(r.x2, r.y2); x.stroke(); x.setLineDash([]); x.globalAlpha = lit;
+      x.lineWidth = active ? 4 : 3; x.strokeStyle = active ? '#fff1c2' : th.glow; x.globalAlpha = lit * (active ? 0.92 : 0.65); x.setLineDash([10, 10]); x.lineDashOffset = s.reduced ? 0 : -s.t * sp / 4;
+      x.beginPath(); x.moveTo(r.x1, r.y1); x.lineTo(r.x2, r.y2); x.stroke(); x.setLineDash([]);
+      const mid = railMid(r);
+      if (sp > 2) {
+        const stepPx = 110, shift = s.reduced ? 0 : (s.t * sp * 0.45) % stepPx;
+        x.strokeStyle = active ? '#fff1c2' : th.glow; x.lineWidth = 2; x.globalAlpha = lit * 0.65;
+        for (let p = 45 + shift; p < r.len - 26; p += stepPx) {
+          const pt = posOn(r, p);
+          x.save(); x.translate(pt.x, pt.y); x.rotate(mid.ang);
+          x.beginPath(); x.moveTo(-4, -5); x.lineTo(4, 0); x.lineTo(-4, 5); x.stroke();
+          x.restore();
+        }
+      }
+      const bx = r.id === 't' ? r.x2 - 58 : r.x1 + 32, by = r.y1 - 18;
+      const lbl = Math.round(sp) + 'px' + (cnt > 1 ? ' ×' + cnt : '');
+      x.globalAlpha = lit * 0.88; x.fillStyle = 'rgba(14,9,4,.82)'; x.fillRect(bx - 27, by - 9, 54, 15);
+      x.strokeStyle = cnt > 1 ? '#ffd166' : 'rgba(255,255,255,.22)'; x.lineWidth = 1; x.strokeRect(bx - 27, by - 9, 54, 15);
+      x.fillStyle = sp <= 2 ? '#9fa6b2' : active ? '#fff5cc' : '#e8d9a8'; x.font = 'bold 9px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(lbl, bx, by - 1); x.textBaseline = 'alphabetic'; x.globalAlpha = lit;
     }
     if (d.black <= 0) {
       x.save(); x.strokeStyle = '#ffe9a8'; x.globalAlpha = 0.26; x.lineWidth = 1.5; x.setLineDash([4, 5]);
