@@ -1,7 +1,7 @@
 import { LEVELS } from './levels.js';
 import { CHARGES } from './charges.js';
 import { posOn } from './conveyors.js';
-import { speedOf } from './rheostats.js';
+import { speedOf, speedBand, turnScale } from './rheostats.js';
 import { stiffness } from './plaster.js';
 const W = 960, H = 540;
 export class Renderer {
@@ -44,8 +44,24 @@ export class Renderer {
     x.fillStyle = g; x.beginPath(); x.arc(d.x, d.y, r + 10, 0, 6.28); x.fill();
     x.strokeStyle = d.locked ? '#777' : '#c9983a'; x.lineWidth = 6; x.beginPath(); x.arc(d.x, d.y, r, 0, 6.28); x.stroke();
     if (sel) { x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(d.x, d.y, r + 14, 0, 6.28); x.stroke(); }
-    const dv = d.displayValue ?? d.value;
-    const ang = (-225 + dv * 270) * Math.PI / 180; x.strokeStyle = '#2b1d0c'; x.lineWidth = 4; x.beginPath(); x.moveTo(d.x, d.y); x.lineTo(d.x + Math.cos(ang) * (r - 6), d.y + Math.sin(ang) * (r - 6)); x.stroke();
-    x.fillStyle = '#e8d9a8'; x.font = 'bold 12px Georgia,serif'; x.textAlign = 'center'; x.fillText(d.id + (d.locked ? ' LOCKED' : ' ' + Math.round(d.value * 100) + '%'), d.x, d.y + r + 24);
+    const dv = d.displayValue ?? d.value, startA = -225 * Math.PI / 180, spanA = 270 * Math.PI / 180;
+    const ang = startA + dv * spanA, band = speedBand(d.value), bandCol = d.locked ? '#888' : band === 'HOLD' ? '#9fa6b2' : band === 'SLOW' ? '#7fc8ff' : band === 'STEADY' ? '#ffd166' : '#ff8066';
+    for (let i = 0; i <= 10; i++) {
+      const ta = startA + (i / 10) * spanA, inner = i % 5 === 0 ? r - 8 : r - 5;
+      x.strokeStyle = i / 10 <= dv + 0.001 ? bandCol : 'rgba(255,255,255,.18)';
+      x.lineWidth = i % 5 === 0 ? 2 : 1;
+      x.beginPath(); x.moveTo(d.x + Math.cos(ta) * inner, d.y + Math.sin(ta) * inner); x.lineTo(d.x + Math.cos(ta) * (r + 1), d.y + Math.sin(ta) * (r + 1)); x.stroke();
+    }
+    if (!d.locked && dv > 0.005) {
+      x.strokeStyle = bandCol; x.lineWidth = 3; x.globalAlpha = 0.85;
+      x.beginPath(); x.arc(d.x, d.y, r, startA, ang); x.stroke(); x.globalAlpha = 1;
+    }
+    x.strokeStyle = '#2b1d0c'; x.lineWidth = 4; x.beginPath(); x.moveTo(d.x, d.y); x.lineTo(d.x + Math.cos(ang) * (r - 6), d.y + Math.sin(ang) * (r - 6)); x.stroke();
+    const scale = turnScale(d), sub = d.locked ? 'LOCKED' : Math.round(d.value * 100) + '% ' + band;
+    x.fillStyle = '#e8d9a8'; x.font = 'bold 12px Georgia,serif'; x.textAlign = 'center'; x.fillText(d.id + ' ' + sub, d.x, d.y + r + 24);
+    if (!d.locked && scale < 0.99) {
+      const bw = 44; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(d.x - bw / 2, d.y + r + 29, bw, 4);
+      x.fillStyle = scale < 0.5 ? '#ff8066' : '#e0b878'; x.fillRect(d.x - bw / 2, d.y + r + 29, bw * scale, 4);
+    }
   }
 }

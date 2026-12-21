@@ -1,5 +1,5 @@
 import { createState, loadLevel, step } from '../src/game.js';
-import { adjust, smoothDials } from '../src/rheostats.js';
+import { adjust, smoothDials, speedBand, turnScale } from '../src/rheostats.js';
 
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -21,6 +21,15 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(d.displayValue === d.value, 'F01: reduced-effects instant mode snaps displayValue immediately');
   step(s, 0.05);
   ok(typeof d.displayValue === 'number', 'F01: step updates dial displayValue safely');
+}
+
+// Feature 02: Dial stiffness & speed-band feedback
+{
+  ok(speedBand(0) === 'HOLD' && speedBand(0.2) === 'SLOW' && speedBand(0.5) === 'STEADY' && speedBand(0.9) === 'FAST', 'F02: speedBand classifies dial speeds cleanly');
+  ok(turnScale({ dryT: 0, dry: 40 }) === 1, 'F02: fresh plaster dial has full turn scale');
+  ok(turnScale({ dryT: 20, dry: 40 }) === 1, 'F02: half-dried plaster still turns at full scale');
+  const stiff = turnScale({ dryT: 36, dry: 40 });
+  ok(stiff < 0.5 && stiff > 0.25, 'F02: nearly set plaster reduces turn scale accurately');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');

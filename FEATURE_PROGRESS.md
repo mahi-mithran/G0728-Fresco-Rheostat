@@ -9,8 +9,8 @@
 
 | # | Feature | Status | Commit | Push | Tests |
 |---|---------|--------|--------|------|-------|
-| 01 | Rheostat dial needle smoothing | done | (this commit) | pending push | 24/24 main + 6/6 F01 + console ok |
-| 02 | Dial stiffness & speed-band feedback | pending | — | — | — |
+| 01 | Rheostat dial needle smoothing | done | `31331e3` | pushed | 24/24 main + 6/6 F01 + console ok |
+| 02 | Dial stiffness & speed-band feedback | done | (this commit) | pending push | 24/24 main + F02 + console ok |
 | 03 | Selected dial rail highlighting | pending | — | — | — |
 | 04 | Smooth dial selection reticle & lantern pan | pending | — | — | — |
 | 05 | Conveyor live speed indicators | pending | — | — | — |
@@ -37,5 +37,5 @@
 
 ## Notes
 
-- Next feature to implement: **Feature 02** (Dial stiffness & speed-band feedback).
+- Next feature to implement: **Feature 03** (Selected dial rail highlighting).
 - All original six levels, dial math, conveyor speeds, collision/arc rules, plaster locking/refills, horror atmosphere, controls, and reduced-effects support are preserved unchanged.
