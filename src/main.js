@@ -2,6 +2,7 @@ import { Game } from './game.js';
 import { Renderer } from './renderer.js';
 import { Input } from './input.js';
 import { LEVELS } from './levels.js';
+import { AudioEngine } from './audio.js';
 const $ = id => document.getElementById(id);
 const OV = ['menu', 'paused', 'levelDone', 'over', 'win'];
 const REASON = { collisions: 'Too many collisions. The tiles shattered.', arcs: 'Arc overload. Like charges shared a rail.', time: 'The night ran out before the fresco was done.' };
@@ -50,8 +51,12 @@ const ui = {
     $('objHint').textContent = LEVELS[s.level].hint || '';
     const cb = $('cleanBadge'); cb.textContent = s.clean ? 'Clean run' : 'Hit taken'; cb.classList.toggle('dim', !s.clean);
     if (s.scene === 'levelDone') $('doneBar').style.width = Math.max(0, Math.min(100, (s.doneT / 5) * 100)) + '%';
+    if (s.sfx && s.sfx.length) { while (s.sfx.length) audio.play(s.sfx.shift()); }
   },
 };
+const audio = new AudioEngine();
+const syncMuteBtn = () => { const b = $('muteBtn'); if (b) b.textContent = audio.muted ? 'Sound: Off' : 'Sound: On'; };
+syncMuteBtn();
 const game = new Game(ui, new Renderer($('cv')));
 game.s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; $('fx').checked = game.s.reduced;
 let toastTimer = null, armedBtn = null, armTimer = null;
@@ -66,7 +71,9 @@ const disarm = () => {
   armedBtn = null; clearTimeout(armTimer);
 };
 new Input($('cv'), document.body, (n, a) => {
-  if (n === 'pick') { const i = game.s.dials.findIndex(d => Math.hypot(d.x - a.x, d.y - a.y) < 48); if (i >= 0) game.act('select', 100 + i); return; }
+  if (n === 'mute') { audio.toggleMute(); syncMuteBtn(); return; }
+  if (n === 'pick') { audio.unlock(); const i = game.s.dials.findIndex(d => Math.hypot(d.x - a.x, d.y - a.y) < 48); if (i >= 0) game.act('select', 100 + i); return; }
+  audio.unlock();
   if (n === 'restart' && game.s.scene === 'over' && game.s.level > 0) {
     const btn = document.querySelector('#over [data-act="restart"]');
     if (btn && armedBtn !== btn) {

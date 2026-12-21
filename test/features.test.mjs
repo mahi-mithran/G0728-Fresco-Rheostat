@@ -1,5 +1,6 @@
 import { Game, createState, loadLevel, step } from '../src/game.js';
 import { LEVELS } from '../src/levels.js';
+import { AudioEngine } from '../src/audio.js';
 import { adjust, smoothDials, speedBand, turnScale, dialsForRail, speedOf } from '../src/rheostats.js';
 import { railMid, collisionWarnings, upcomingSpawns } from '../src/conveyors.js';
 import { sameChargeRisks } from '../src/charges.js';
@@ -185,6 +186,20 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   g.start(); g.s.score = 250; loadLevel(g.s, 1); g.s.scene = 'playing'; g.s.score = 500;
   g.resetLevel();
   ok(g.s.score === 250 && g.s.nodes.length === 0 && g.s.fx.f.some(f => f.text === 'CHAPEL RESET'), 'F16: resetLevel restores score and shows CHAPEL RESET float');
+}
+
+// Feature 17: Procedural Web Audio SFX engine
+{
+  const ae = new AudioEngine();
+  const m0 = ae.muted;
+  ae.toggleMute();
+  ok(ae.muted === !m0, 'F17: AudioEngine toggles mute flag cleanly');
+  ae.toggleMute();
+  ae.play('tick'); ae.play('deliver'); ae.play('arc');
+  const s = createState(); loadLevel(s, 0); s.scene = 'playing'; s.pending = [];
+  s.delivered = s.total - 1; s.nodes = [{ id: 1, rail: 't', charge: 0, p: 375 }];
+  step(s, 0.05);
+  ok(s.sfx.includes('deliver') && s.sfx.includes('clear'), 'F17: gameplay queues deliver and clear SFX events');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');

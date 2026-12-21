@@ -18,6 +18,7 @@ button:hover{background:#3d2a12}:focus-visible{outline:3px solid #fff;outline-of
 .toggle{display:inline-flex;align-items:center;gap:6px;margin:4px 0 10px;font-size:.92rem;cursor:pointer}
 #toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:4px 12px;background:rgba(21,13,6,.92);border:1px solid var(--accent);color:var(--ink);font-size:.86rem;pointer-events:none;z-index:5}#toast[hidden]{display:none}
 button.armed{background:#6b2618;border-color:#ff9b7a;color:#fff}
+button.mini{padding:2px 8px;margin:0;font-size:.76rem;border-radius:4px}
 #touch{display:none;flex-wrap:wrap;gap:4px;margin-top:6px}@media (pointer:coarse){#touch{display:flex}}
 #touch button{flex:1;min-height:44px}
 @media (max-width:640px){h1{font-size:1.7rem}.box{padding:12px}}
