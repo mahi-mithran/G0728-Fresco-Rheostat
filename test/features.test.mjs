@@ -202,5 +202,17 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(s.sfx.includes('deliver') && s.sfx.includes('clear'), 'F17: gameplay queues deliver and clear SFX events');
 }
 
+// Feature 18: Optional atmospheric dread drone
+{
+  const ae = new AudioEngine();
+  const a0 = ae.ambienceOn;
+  ae.toggleAmbience();
+  ok(ae.ambienceOn === !a0, 'F18: ambience toggle switches cleanly');
+  ae.updateAmbience(0.6, true, true);
+  ae.updateAmbience(0, false, false);
+  ae.toggleAmbience();
+  ok(ae.ambienceOn === a0, 'F18: updateAmbience runs safely without AudioContext');
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');
 process.exit(fails ? 1 : 0);

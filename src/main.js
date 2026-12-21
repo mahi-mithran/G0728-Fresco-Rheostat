@@ -52,10 +52,14 @@ const ui = {
     const cb = $('cleanBadge'); cb.textContent = s.clean ? 'Clean run' : 'Hit taken'; cb.classList.toggle('dim', !s.clean);
     if (s.scene === 'levelDone') $('doneBar').style.width = Math.max(0, Math.min(100, (s.doneT / 5) * 100)) + '%';
     if (s.sfx && s.sfx.length) { while (s.sfx.length) audio.play(s.sfx.shift()); }
+    audio.updateAmbience(s.dread.v, s.dread.black > 0, s.scene === 'playing');
   },
 };
 const audio = new AudioEngine();
-const syncMuteBtn = () => { const b = $('muteBtn'); if (b) b.textContent = audio.muted ? 'Sound: Off' : 'Sound: On'; };
+const syncMuteBtn = () => {
+  const b = $('muteBtn'); if (b) b.textContent = audio.muted ? 'Sound: Off' : 'Sound: On';
+  const a = $('ambBtn'); if (a) a.textContent = audio.ambienceOn ? 'Ambience: On' : 'Ambience: Off';
+};
 syncMuteBtn();
 const game = new Game(ui, new Renderer($('cv')));
 game.s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; $('fx').checked = game.s.reduced;
@@ -72,6 +76,7 @@ const disarm = () => {
 };
 new Input($('cv'), document.body, (n, a) => {
   if (n === 'mute') { audio.toggleMute(); syncMuteBtn(); return; }
+  if (n === 'ambience') { audio.toggleAmbience(); syncMuteBtn(); return; }
   if (n === 'pick') { audio.unlock(); const i = game.s.dials.findIndex(d => Math.hypot(d.x - a.x, d.y - a.y) < 48); if (i >= 0) game.act('select', 100 + i); return; }
   audio.unlock();
   if (n === 'restart' && game.s.scene === 'over' && game.s.level > 0) {
