@@ -3,7 +3,7 @@ import { CHARGES, sameChargeRisks } from './charges.js';
 import { posOn, railMid, collisionWarnings, upcomingSpawns } from './conveyors.js';
 import { speedOf, speedBand, turnScale, dialsForRail } from './rheostats.js';
 import { stiffness, dryRemain, plasterPhase, canRefill } from './plaster.js';
-import { vignetteAlpha } from './dread.js';
+import { vignetteAlpha, blackoutWarn, blackoutFrac } from './dread.js';
 const W = 960, H = 540;
 export class Renderer {
   constructor(c) { this.x = c.getContext('2d'); }
@@ -132,7 +132,32 @@ export class Renderer {
     for (const p of s.fx.p) { x.globalAlpha = Math.max(0, p.l); x.fillStyle = p.c; x.fillRect(p.x, p.y, 3, 3); } x.globalAlpha = 1;
     x.font = 'bold 15px Georgia,serif'; x.textAlign = 'center';
     for (const f of s.fx.f) { x.globalAlpha = Math.min(1, f.l); x.fillStyle = f.color; x.fillText(f.text, f.x, f.y); } x.globalAlpha = 1;
-    if (d.black > 0) { x.fillStyle = 'rgba(0,0,0,.9)'; x.fillRect(-20, -20, W + 40, H + 40); x.fillStyle = '#9a8a6a'; x.fillText('Dark. Work from memory.', W / 2, 500); }
+    const bw = blackoutWarn(d, lv, s.reduced);
+    if (bw > 0) {
+      x.save(); x.fillStyle = 'rgba(20,10,5,.78)'; x.fillRect(W / 2 - 96, 14, 192, 22);
+      x.strokeStyle = th.glow; x.lineWidth = 1; x.strokeRect(W / 2 - 96, 14, 192, 22);
+      x.fillStyle = '#ffd9b3'; x.font = 'bold 11px Georgia,serif'; x.textAlign = 'center';
+      x.fillText('Lantern dims in ' + Math.ceil(bw) + 's', W / 2, 29); x.restore();
+    }
+    if (d.black > 0) {
+      x.fillStyle = 'rgba(0,0,0,.88)'; x.fillRect(-20, -20, W + 40, H + 40);
+      x.save();
+      for (let i = 0; i < s.dials.length; i++) {
+        const dl = s.dials[i], isSel = i === s.sel;
+        x.strokeStyle = isSel ? 'rgba(255,205,130,.55)' : 'rgba(180,150,110,.22)';
+        x.lineWidth = isSel ? 2.5 : 1.5;
+        x.beginPath(); x.arc(dl.x, dl.y, 34, 0, 6.28); x.stroke();
+        if (isSel) {
+          x.fillStyle = 'rgba(255,210,145,.55)'; x.font = 'bold 11px monospace'; x.textAlign = 'center';
+          x.fillText(dl.id, dl.x, dl.y + 4);
+        }
+      }
+      const bf = blackoutFrac(d, lv);
+      x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(W / 2 - 110, 476, 220, 5);
+      x.fillStyle = '#9a8a6a'; x.fillRect(W / 2 - 110, 476, 220 * bf, 5);
+      x.font = 'bold 14px Georgia,serif'; x.textAlign = 'center'; x.fillText('Dark. Work from memory (' + Math.ceil(d.black) + 's)', W / 2, 497);
+      x.restore();
+    }
     if (d.wt > 0) {
       const wa = Math.min(1, d.wt);
       x.save(); x.font = 'italic 16px Georgia,serif'; x.textAlign = 'center';

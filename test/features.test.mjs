@@ -1,7 +1,7 @@
 import { Game, createState, loadLevel, step } from '../src/game.js';
 import { LEVELS } from '../src/levels.js';
 import { AudioEngine } from '../src/audio.js';
-import { dreadTier, vignetteAlpha } from '../src/dread.js';
+import { dreadTier, vignetteAlpha, blackoutWarn, blackoutFrac } from '../src/dread.js';
 import { adjust, smoothDials, speedBand, turnScale, dialsForRail, speedOf } from '../src/rheostats.js';
 import { railMid, collisionWarnings, upcomingSpawns } from '../src/conveyors.js';
 import { sameChargeRisks } from '../src/charges.js';
@@ -220,6 +220,14 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(dreadTier(0.1) === 'CALM' && dreadTier(0.4) === 'UNEASY' && dreadTier(0.7) === 'WATCHED' && dreadTier(0.9) === 'DREAD', 'F19: dreadTier classifies horror tension levels');
   ok(vignetteAlpha(20, 0.9, false) > vignetteAlpha(100, 0, false), 'F19: vignette tightens as dread rises and nerve falls');
   ok(vignetteAlpha(10, 1, true) === 0.68, 'F19: reduced effects holds vignette steady');
+}
+
+// Feature 20: Blackout warning & countdown helpers
+{
+  const lv = { blackout: 4 };
+  ok(blackoutWarn({ black: 0, nextBlack: 3.2 }, lv, false) === 3.2, 'F20: blackoutWarn triggers within 4s of blackout');
+  ok(blackoutWarn({ black: 0, nextBlack: 3.2 }, lv, true) === 0, 'F20: reduced effects disables blackout warning');
+  ok(blackoutFrac({ black: 2 }, lv) === 0.5 && blackoutFrac({ black: 0 }, lv) === 0, 'F20: blackoutFrac returns remaining darkness ratio');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');
