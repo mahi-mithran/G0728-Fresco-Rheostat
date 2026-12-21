@@ -3,6 +3,7 @@ import { Renderer } from './renderer.js';
 import { Input } from './input.js';
 import { LEVELS } from './levels.js';
 import { AudioEngine } from './audio.js';
+import { canRefill } from './plaster.js';
 const $ = id => document.getElementById(id);
 const OV = ['menu', 'paused', 'levelDone', 'over', 'win'];
 const REASON = { collisions: 'Too many collisions. The tiles shattered.', arcs: 'Arc overload. Like charges shared a rail.', time: 'The night ran out before the fresco was done.' };
@@ -50,6 +51,9 @@ const ui = {
     $('objText').textContent = rem ? 'Goal: ' + rem + ' tile' + (rem === 1 ? '' : 's') + ' left' : 'Chapel complete';
     $('objHint').textContent = LEVELS[s.level].hint || '';
     const cb = $('cleanBadge'); cb.textContent = s.clean ? 'Clean run' : 'Hit taken'; cb.classList.toggle('dim', !s.clean);
+    const sd = s.dials[s.sel];
+    if (sd && $('touchDial')) $('touchDial').textContent = sd.id + (sd.locked ? ' LOCKED' : ' ' + Math.round(sd.value * 100) + '%');
+    if ($('refillB')) $('refillB').disabled = !canRefill(s, sd);
     if (s.scene === 'levelDone') $('doneBar').style.width = Math.max(0, Math.min(100, (s.doneT / 5) * 100)) + '%';
     if (s.sfx && s.sfx.length) { while (s.sfx.length) audio.play(s.sfx.shift()); }
     audio.updateAmbience(s.dread.v, s.dread.black > 0, s.scene === 'playing');

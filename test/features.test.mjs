@@ -242,5 +242,13 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(g.s.sel === 0, 'F21: relative select still wraps cleanly');
 }
 
+// Feature 22: Touch readout & refill button availability edge states
+{
+  const s = createState(); loadLevel(s, 0);
+  ok(!canRefill(s, s.dials[0]), 'F22: refill button disabled when level has zero supply');
+  loadLevel(s, 3); s.dials[0].locked = true;
+  ok(canRefill(s, s.dials[0]), 'F22: refill button enabled when selected dial is locked and supply > 0');
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');
 process.exit(fails ? 1 : 0);

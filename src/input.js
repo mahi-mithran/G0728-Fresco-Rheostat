@@ -22,7 +22,17 @@ export class Input {
       else if (k === 'r' || k === 'R') handler('reset');
     });
     const T = { 'select-prev': ['select', -1], 'select-next': ['select', 1], slower: ['adjust', { dir: -1, fine: false }], faster: ['adjust', { dir: 1, fine: false }] };
-    root.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const t = T[b.dataset.act]; if (t) handler(t[0], t[1]); else handler(b.dataset.act); });
+    root.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.disabled) return; const t = T[b.dataset.act]; if (t) handler(t[0], t[1]); else handler(b.dataset.act); });
+    let holdTimer = null, holdRepeat = null;
+    const stopHold = () => { clearTimeout(holdTimer); clearInterval(holdRepeat); holdTimer = null; holdRepeat = null; };
+    root.addEventListener('pointerdown', e => {
+      const b = e.target.closest('[data-act="slower"],[data-act="faster"]');
+      if (!b || b.disabled) return;
+      stopHold();
+      const act = T[b.dataset.act];
+      holdTimer = setTimeout(() => { holdRepeat = setInterval(() => { if (getScene() === 'playing') handler(act[0], act[1]); }, 110); }, 280);
+    });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) root.addEventListener(ev, stopHold);
     const pt = e => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * 960 / r.width, y: (e.clientY - r.top) * 540 / r.height }; };
     let drag = null;
     canvas.addEventListener('pointerdown', e => { const p = pt(e); drag = { y: p.y }; handler('pick', p); });
