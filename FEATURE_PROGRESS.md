@@ -20,8 +20,8 @@
 | 09 | Incoming node spawn & delivery feedback | done | `c62e453` | pushed | 24/24 main + 32/32 feat |
 | 10 | Plaster drying & hardening visual animation | done | `625f56e` | pushed | 24/24 main + 37/37 feat |
 | 11 | Plaster refill availability & feedback indicators | done | `acf2a03` | pushed | 24/24 main + 42/42 feat |
-| 12 | Chapel objective banner & danger status HUD | done | (this commit) | pending push | 24/24 main + 43/43 feat |
-| 13 | Level completion countdown bar & celebration | pending | — | — | — |
+| 12 | Chapel objective banner & danger status HUD | done | `da51a95` | pushed | 24/24 main + 43/43 feat + PW ok |
+| 13 | Level completion countdown bar & celebration | done | (this commit) | pending push | 24/24 main + 45/45 feat |
 | 14 | Enhanced failure summary & stat readout | pending | — | — | — |
 | 15 | Pause screen status snapshot & controls quick-ref | pending | — | — | — |
 | 16 | Safe restart & reset level interaction | pending | — | — | — |
@@ -37,5 +37,5 @@
 
 ## Notes
 
-- Next feature to implement: **Feature 13** (Level completion countdown bar & celebration).
+- Next feature to implement: **Feature 14** (Enhanced failure summary & stat readout).
 - All original six levels, dial math, conveyor speeds, collision/arc rules, plaster locking/refills, horror atmosphere, controls, and reduced-effects support are preserved unchanged.

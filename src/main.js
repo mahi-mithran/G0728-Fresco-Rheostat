@@ -9,7 +9,11 @@ const ui = {
   scene(s) {
     OV.forEach(n => { $(n).hidden = n !== s.scene; });
     document.body.dataset.theme = String(s.level);
-    if (s.scene === 'levelDone') $('doneTxt').textContent = 'Bonus +' + s.bonus + '. Next chapel in 5 seconds.';
+    if (s.scene === 'levelDone') {
+      const b = s.bonusBreak || { time: 0, clean: 0, nerve: 0 };
+      $('doneTxt').textContent = LEVELS[s.level].name + ' cleared. Bonus +' + s.bonus + ' (score ' + s.score + ').';
+      $('doneBreak').innerHTML = '<span>Time bonus</span><b>+' + b.time + '</b><span>Clean run bonus</span><b>+' + b.clean + '</b><span>Nerve bonus</span><b>+' + b.nerve + '</b>';
+    }
     if (s.scene === 'over') $('overTxt').textContent = REASON[s.reason] || 'The dome claims you.';
     if (s.scene === 'win') $('winTxt').textContent = 'Dawn reaches the oculus. Final score ' + s.score + '.';
     $('winBox').classList.toggle('glow', s.scene === 'win' && !s.reduced);
@@ -23,6 +27,7 @@ const ui = {
     $('objText').textContent = rem ? 'Goal: ' + rem + ' tile' + (rem === 1 ? '' : 's') + ' left' : 'Chapel complete';
     $('objHint').textContent = LEVELS[s.level].hint || '';
     const cb = $('cleanBadge'); cb.textContent = s.clean ? 'Clean run' : 'Hit taken'; cb.classList.toggle('dim', !s.clean);
+    if (s.scene === 'levelDone') $('doneBar').style.width = Math.max(0, Math.min(100, (s.doneT / 5) * 100)) + '%';
   },
 };
 const game = new Game(ui, new Renderer($('cv')));

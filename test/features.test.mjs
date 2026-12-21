@@ -150,5 +150,14 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(LEVELS.length === 6 && LEVELS.every(lv => typeof lv.hint === 'string' && lv.hint.length > 8), 'F12: all 6 chapels define objective hint text');
 }
 
+// Feature 13: Level completion bonus breakdown & celebration
+{
+  const s = createState(); loadLevel(s, 0); s.scene = 'playing'; s.pending = [];
+  s.delivered = s.total - 1; s.nodes = [{ id: 1, rail: 't', charge: 0, p: 375 }]; s.timeLeft = 20; s.health = 90; s.clean = true;
+  step(s, 0.05);
+  ok(s.scene === 'levelDone' && s.bonusBreak && s.bonusBreak.time + s.bonusBreak.clean + s.bonusBreak.nerve === s.bonus, 'F13: bonus breakdown sums exactly to total bonus');
+  ok(s.bonusBreak.clean === 200 && s.fx.rings.some(rg => rg.maxR === 120), 'F13: clean completion grants clean bonus and celebration ring');
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');
 process.exit(fails ? 1 : 0);

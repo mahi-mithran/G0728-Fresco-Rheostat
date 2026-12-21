@@ -64,8 +64,11 @@ export function step(s, dt) {
   s.fx.f = s.fx.f.filter(f => f.l > 0); s.fx.shake = Math.max(0, s.fx.shake - dt * 2);
   if (s.health <= 0) { s.health = 0; s.scene = 'over'; s.reason = s.cause; }
   else if (s.delivered >= s.total) {
-    s.bonus = Math.round(s.timeLeft * 5) + (s.clean ? 200 : 0) + Math.round(s.health * 2);
+    s.bonusBreak = { time: Math.round(s.timeLeft * 5), clean: s.clean ? 200 : 0, nerve: Math.round(s.health * 2) };
+    s.bonus = s.bonusBreak.time + s.bonusBreak.clean + s.bonusBreak.nerve;
     s.score += s.bonus; s.scene = s.level >= LEVELS.length - 1 ? 'win' : 'levelDone'; s.doneT = 5;
+    burst(s, 900, 270, '#ffe9a8', 24);
+    s.fx.rings.push({ x: 900, y: 270, r: 22, maxR: 120, c: '#ffe9a8', l: 0.9, maxL: 0.9 });
   } else if (s.timeLeft <= 0) { s.timeLeft = 0; s.scene = 'over'; s.reason = 'time'; }
 }
 export class Game {
