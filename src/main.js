@@ -54,9 +54,34 @@ const ui = {
 };
 const game = new Game(ui, new Renderer($('cv')));
 game.s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; $('fx').checked = game.s.reduced;
+let toastTimer = null, armedBtn = null, armTimer = null;
+const showToast = msg => {
+  const el = $('toast'); if (!el) return;
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 1600);
+};
+const disarm = () => {
+  if (!armedBtn) return;
+  armedBtn.textContent = armedBtn.dataset.origLabel; armedBtn.classList.remove('armed');
+  armedBtn = null; clearTimeout(armTimer);
+};
 new Input($('cv'), document.body, (n, a) => {
-  if (n === 'pick') { const i = game.s.dials.findIndex(d => Math.hypot(d.x - a.x, d.y - a.y) < 48); if (i >= 0) game.act('select', 100 + i); }
-  else game.act(n, a);
+  if (n === 'pick') { const i = game.s.dials.findIndex(d => Math.hypot(d.x - a.x, d.y - a.y) < 48); if (i >= 0) game.act('select', 100 + i); return; }
+  if (n === 'restart' && game.s.scene === 'over' && game.s.level > 0) {
+    const btn = document.querySelector('#over [data-act="restart"]');
+    if (btn && armedBtn !== btn) {
+      btn.dataset.origLabel = btn.dataset.origLabel || btn.textContent;
+      btn.textContent = 'Confirm restart?'; btn.classList.add('armed'); armedBtn = btn;
+      clearTimeout(armTimer); armTimer = setTimeout(disarm, 3000);
+      showToast('Click again to restart from Chapel 1');
+      return;
+    }
+    disarm();
+  }
+  if (n === 'reset' && (game.s.scene === 'playing' || game.s.scene === 'paused' || game.s.scene === 'over')) {
+    disarm(); showToast('Chapel ' + (game.s.level + 1) + ' reset');
+  }
+  game.act(n, a);
 }, () => game.s.scene);
 const syncFx = val => { game.s.reduced = val; $('fx').checked = val; if ($('fxPause')) $('fxPause').checked = val; };
 $('fx').addEventListener('change', () => syncFx($('fx').checked));

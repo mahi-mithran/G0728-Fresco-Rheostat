@@ -179,5 +179,13 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(g.s.scene === 'paused' && JSON.stringify([g.s.fx.trails, g.s.fx.rings, g.s.fx.selX]) === fxSnap, 'F15: pause freezes trails, rings, and lantern pan');
 }
 
+// Feature 16: Reset level confirmation toast & state restoration
+{
+  const g = new Game({ scene() {}, hud() {} }, { draw() {} });
+  g.start(); g.s.score = 250; loadLevel(g.s, 1); g.s.scene = 'playing'; g.s.score = 500;
+  g.resetLevel();
+  ok(g.s.score === 250 && g.s.nodes.length === 0 && g.s.fx.f.some(f => f.text === 'CHAPEL RESET'), 'F16: resetLevel restores score and shows CHAPEL RESET float');
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');
 process.exit(fails ? 1 : 0);
