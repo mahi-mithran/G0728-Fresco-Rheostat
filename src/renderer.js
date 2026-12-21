@@ -18,9 +18,23 @@ export class Renderer {
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)'); x.fillStyle = g; x.fillRect(-20, -20, W + 40, H + 40);
     const lit = d.black > 0 ? 0.05 : 1; x.globalAlpha = lit;
     for (const r of Object.values(s.net)) {
-      x.lineWidth = 12; x.strokeStyle = '#2a2118'; x.beginPath(); x.moveTo(r.x1, r.y1); x.lineTo(r.x2, r.y2); x.stroke();
-      x.lineWidth = 3; x.strokeStyle = th.glow; x.globalAlpha = lit * 0.7; x.setLineDash([10, 10]); x.lineDashOffset = s.reduced ? 0 : -s.t * speedOf(s.dials, r.id) / 4;
+      const active = sel.rails.includes(r.id);
+      if (active) {
+        x.lineWidth = 20; x.strokeStyle = th.glow; x.globalAlpha = lit * 0.22;
+        x.beginPath(); x.moveTo(r.x1, r.y1); x.lineTo(r.x2, r.y2); x.stroke();
+        x.globalAlpha = lit;
+      }
+      x.lineWidth = 12; x.strokeStyle = active ? '#3c2e1d' : '#2a2118'; x.beginPath(); x.moveTo(r.x1, r.y1); x.lineTo(r.x2, r.y2); x.stroke();
+      x.lineWidth = active ? 4 : 3; x.strokeStyle = active ? '#fff1c2' : th.glow; x.globalAlpha = lit * (active ? 0.92 : 0.65); x.setLineDash([10, 10]); x.lineDashOffset = s.reduced ? 0 : -s.t * speedOf(s.dials, r.id) / 4;
       x.beginPath(); x.moveTo(r.x1, r.y1); x.lineTo(r.x2, r.y2); x.stroke(); x.setLineDash([]); x.globalAlpha = lit;
+    }
+    if (d.black <= 0) {
+      x.save(); x.strokeStyle = '#ffe9a8'; x.globalAlpha = 0.26; x.lineWidth = 1.5; x.setLineDash([4, 5]);
+      for (const rid of sel.rails) {
+        const r = s.net[rid]; if (!r) continue;
+        x.beginPath(); x.moveTo(sel.x, sel.y); x.lineTo((r.x1 + r.x2) / 2, (r.y1 + r.y2) / 2); x.stroke();
+      }
+      x.setLineDash([]); x.restore();
     }
     x.strokeStyle = th.glow; x.lineWidth = 4; x.beginPath(); x.arc(900, 270, 22, 0, 6.28); x.stroke();
     for (const n of s.nodes) { const p = posOn(s.net[n.rail], n.p), c = CHARGES[n.charge]; x.fillStyle = c.color; x.strokeStyle = '#000'; x.lineWidth = 2; x.beginPath(); x.arc(p.x, p.y, 10, 0, 6.28); x.fill(); x.stroke(); x.fillStyle = '#fff'; x.font = '12px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c.sym, p.x, p.y + 1); }
@@ -43,7 +57,14 @@ export class Renderer {
     g.addColorStop(0, 'rgb(' + a + ',' + b + ',' + Math.round(150 + st * 20) + ')'); g.addColorStop(1, 'rgb(' + (a - 70) + ',' + (b - 70) + ',' + (110 + Math.round(st * 20)) + ')');
     x.fillStyle = g; x.beginPath(); x.arc(d.x, d.y, r + 10, 0, 6.28); x.fill();
     x.strokeStyle = d.locked ? '#777' : '#c9983a'; x.lineWidth = 6; x.beginPath(); x.arc(d.x, d.y, r, 0, 6.28); x.stroke();
-    if (sel) { x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(d.x, d.y, r + 14, 0, 6.28); x.stroke(); }
+    if (sel) {
+      x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(d.x, d.y, r + 14, 0, 6.28); x.stroke();
+      x.fillStyle = 'rgba(20,12,5,.82)'; x.fillRect(d.x - 36, d.y - r - 30, 72, 16);
+      x.strokeStyle = '#ffe28a'; x.lineWidth = 1; x.strokeRect(d.x - 36, d.y - r - 30, 72, 16);
+      x.fillStyle = '#ffe9a8'; x.font = 'bold 10px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(d.rails.join(','), d.x, d.y - r - 22);
+      x.textBaseline = 'alphabetic';
+    }
     const dv = d.displayValue ?? d.value, startA = -225 * Math.PI / 180, spanA = 270 * Math.PI / 180;
     const ang = startA + dv * spanA, band = speedBand(d.value), bandCol = d.locked ? '#888' : band === 'HOLD' ? '#9fa6b2' : band === 'SLOW' ? '#7fc8ff' : band === 'STEADY' ? '#ffd166' : '#ff8066';
     for (let i = 0; i <= 10; i++) {

@@ -1,5 +1,5 @@
 import { createState, loadLevel, step } from '../src/game.js';
-import { adjust, smoothDials, speedBand, turnScale } from '../src/rheostats.js';
+import { adjust, smoothDials, speedBand, turnScale, dialsForRail } from '../src/rheostats.js';
 
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -30,6 +30,15 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(turnScale({ dryT: 20, dry: 40 }) === 1, 'F02: half-dried plaster still turns at full scale');
   const stiff = turnScale({ dryT: 36, dry: 40 });
   ok(stiff < 0.5 && stiff > 0.25, 'F02: nearly set plaster reduces turn scale accurately');
+}
+
+// Feature 03: Selected dial rail highlighting helper
+{
+  const s = createState();
+  loadLevel(s, 3); // Crossing Chapel has shared rail f1
+  ok(dialsForRail(s.dials, 'f1').length === 2, 'F03: shared rail f1 in L4 resolves both controlling dials');
+  ok(dialsForRail(s.dials, 'f3').length === 1 && dialsForRail(s.dials, 'f3')[0].id === 'D3', 'F03: single rail f3 resolves D3');
+  ok(dialsForRail(s.dials, 'missing').length === 0, 'F03: unknown rail returns empty list');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');

@@ -17,4 +17,5 @@ export function adjust(d, dir, fine) {
   d.touched = true;
   return true;
 }
-export const speedOf = (dials, rail) => dials.filter(d => d.rails.includes(rail)).reduce((a, d) => a * d.value, 1) * BASE;
+export const dialsForRail = (dials, rail) => dials.filter(d => d.rails.includes(rail));
+export const speedOf = (dials, rail) => dialsForRail(dials, rail).reduce((a, d) => a * d.value, 1) * BASE;
