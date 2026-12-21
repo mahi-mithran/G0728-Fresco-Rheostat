@@ -3,6 +3,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Georgia,'Palat
 body[data-theme="0"]{--accent:#ffb347}body[data-theme="1"]{--accent:#7fb2ff}body[data-theme="2"]{--accent:#e0b878}body[data-theme="3"]{--accent:#ff6b6b}body[data-theme="4"]{--accent:#c9ccd6}body[data-theme="5"]{--accent:#ffd76a}
 #app{max-width:980px;margin:0 auto;padding:8px}
 #hud{display:flex;flex-wrap:wrap;gap:6px 18px;padding:6px 4px;border-bottom:1px solid var(--accent)}#hud b{color:var(--accent)}#hud em{opacity:.7}
+#objBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:4px 4px 6px;font-size:.86rem;opacity:.92}#objHint{opacity:.74;font-style:italic;flex:1}
+.badge{padding:1px 8px;border:1px solid var(--accent);border-radius:10px;font-size:.76rem;letter-spacing:.03em;color:var(--accent)}.badge.dim{border-color:#665;color:#a99;opacity:.75}
 #stage{position:relative}canvas{width:100%;height:auto;display:block;border:1px solid #3a2c18;background:#000}
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,3,1,.84)}.ov[hidden]{display:none}
 .box{max-width:560px;padding:20px 26px;border:1px solid var(--accent);background:#150d06}

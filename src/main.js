@@ -19,6 +19,10 @@ const ui = {
     $('hLevel').textContent = (s.level + 1) + ' / ' + LEVELS.length; $('hScore').textContent = s.score; $('hHealth').textContent = Math.round(s.health);
     $('hTime').textContent = Math.ceil(s.timeLeft); $('hNodes').textContent = s.delivered + ' / ' + s.total + ' nodes'; $('hSupply').textContent = s.supply; $('hDread').value = s.dread.v;
     $('lvName').textContent = LEVELS[s.level].name;
+    const rem = Math.max(0, s.total - s.delivered);
+    $('objText').textContent = rem ? 'Goal: ' + rem + ' tile' + (rem === 1 ? '' : 's') + ' left' : 'Chapel complete';
+    $('objHint').textContent = LEVELS[s.level].hint || '';
+    const cb = $('cleanBadge'); cb.textContent = s.clean ? 'Clean run' : 'Hit taken'; cb.classList.toggle('dim', !s.clean);
   },
 };
 const game = new Game(ui, new Renderer($('cv')));

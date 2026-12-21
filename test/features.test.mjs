@@ -1,4 +1,5 @@
 import { Game, createState, loadLevel, step } from '../src/game.js';
+import { LEVELS } from '../src/levels.js';
 import { adjust, smoothDials, speedBand, turnScale, dialsForRail, speedOf } from '../src/rheostats.js';
 import { railMid, collisionWarnings, upcomingSpawns } from '../src/conveyors.js';
 import { sameChargeRisks } from '../src/charges.js';
@@ -142,6 +143,11 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(g.s.supply === 0 && g.s.fx.rings.some(rg => rg.c === '#f2e8cc'), 'F11: refill spawns fresh plaster wash ring');
   g.act('refill');
   ok(g.s.fx.f.some(f => f.text === 'NO PLASTER'), 'F11: refilling with empty supply shows NO PLASTER feedback');
+}
+
+// Feature 12: Chapel objective hints metadata
+{
+  ok(LEVELS.length === 6 && LEVELS.every(lv => typeof lv.hint === 'string' && lv.hint.length > 8), 'F12: all 6 chapels define objective hint text');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');
