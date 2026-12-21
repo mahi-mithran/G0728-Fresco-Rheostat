@@ -1,6 +1,6 @@
 import { createState, loadLevel, step } from '../src/game.js';
 import { adjust, smoothDials, speedBand, turnScale, dialsForRail, speedOf } from '../src/rheostats.js';
-import { railMid, collisionWarnings } from '../src/conveyors.js';
+import { railMid, collisionWarnings, upcomingSpawns } from '../src/conveyors.js';
 import { sameChargeRisks } from '../src/charges.js';
 
 let fails = 0;
@@ -98,6 +98,18 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(s.fx.arcs.length === 1 && s.fx.arcs[0].l > 0, 'F08: arc hit spawns lightning bolt visual');
   for (let i = 0; i < 12; i++) step(s, 0.05);
   ok(s.fx.arcs.length === 0, 'F08: arc bolt fades out cleanly');
+}
+
+// Feature 09: Incoming node spawn & delivery feedback
+{
+  const s = createState(); loadLevel(s, 0); s.scene = 'playing';
+  const ups = upcomingSpawns(s, 3);
+  ok(ups.length === 1 && ups[0].rail === 'f0' && ups[0].remain === 1, 'F09: upcomingSpawns lists nodes arriving within 3s');
+  s.pending = []; s.nodes = [{ id: 1, rail: 't', charge: 0, p: 375 }];
+  step(s, 0.05);
+  ok(s.fx.rings.length === 1 && s.fx.rings[0].c === '#ffe28a', 'F09: node delivery emits golden oculus ripple ring');
+  for (let i = 0; i < 16; i++) step(s, 0.05);
+  ok(s.fx.rings.length === 0, 'F09: delivery ripple ring decays cleanly');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');

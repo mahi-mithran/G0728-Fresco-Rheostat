@@ -10,7 +10,7 @@ export function loadLevel(s, i) {
   const lv = LEVELS[i];
   Object.assign(s, { level: i, health: 100, t: 0, timeLeft: lv.time, delivered: 0, total: lv.nodes.length, dials: makeDials(lv), sel: 0, supply: lv.refills || 0,
     nodes: [], pending: lv.nodes.map((n, k) => ({ ...n, id: k })), net: makeNet(lv), dread: makeDread(), cd: {}, clean: true, cause: '', reason: '',
-    levelScore: s.score, fx: { p: [], f: [], trails: [], arcs: [], shake: 0, selX: 0, selY: 0 }, doneT: 0, bonus: 0 });
+    levelScore: s.score, fx: { p: [], f: [], trails: [], arcs: [], rings: [], shake: 0, selX: 0, selY: 0 }, doneT: 0, bonus: 0 });
   s.fx.selX = s.dials[0].x; s.fx.selY = s.dials[0].y;
   whisper(s.dread, i === 0 ? 'Turn the brass dial before the plaster sets.' : WHISPERS[i % 4]);
 }
@@ -30,7 +30,7 @@ export function step(s, dt) {
   const sd = s.dials[s.sel], sk = s.reduced ? 1 : Math.min(1, dt * 12);
   s.fx.selX += (sd.x - s.fx.selX) * sk; s.fx.selY += (sd.y - s.fx.selY) * sk;
   for (const e of moveNodes(s, dt, r => speedOf(s.dials, r))) {
-    if (e.type === 'deliver') { s.delivered++; s.score += 100; burst(s, e.x, e.y, '#ffe28a'); float(s, e.x, e.y - 20, '+100', '#ffe28a'); }
+    if (e.type === 'deliver') { s.delivered++; s.score += 100; burst(s, e.x, e.y, '#ffe28a'); s.fx.rings.push({ x: e.x, y: e.y, r: 16, maxR: 62, c: '#ffe28a', l: 0.7, maxL: 0.7 }); float(s, e.x, e.y - 20, '+100', '#ffe28a'); }
     else hurt(s, lv.hit, 'collisions', e.x, e.y, 'COLLISION');
   }
   for (const [a, b] of arcPairs(s)) {
@@ -47,6 +47,8 @@ export function step(s, dt) {
     }
     if (s.fx.trails.length > 180) s.fx.trails.splice(0, s.fx.trails.length - 180);
   } else if (s.fx.trails.length) s.fx.trails.length = 0;
+  for (const rg of s.fx.rings) { rg.l -= dt; rg.r = 16 + (rg.maxR - 16) * (1 - rg.l / rg.maxL); }
+  s.fx.rings = s.fx.rings.filter(rg => rg.l > 0);
   for (const ac of s.fx.arcs) ac.l -= dt;
   s.fx.arcs = s.fx.arcs.filter(ac => ac.l > 0);
   for (const tr of s.fx.trails) tr.l -= dt;

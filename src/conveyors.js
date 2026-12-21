@@ -6,6 +6,11 @@ export function posOn(r, p) {
 export function railMid(r) {
   return { x: (r.x1 + r.x2) / 2, y: (r.y1 + r.y2) / 2, ang: Math.atan2(r.y2 - r.y1, r.x2 - r.x1) };
 }
+export function upcomingSpawns(s, windowSec = 3) {
+  return s.pending
+    .filter(n => n.at >= s.t && n.at - s.t <= windowSec)
+    .map(n => ({ ...n, remain: n.at - s.t }));
+}
 export function collisionWarnings(s, range = 72) {
   const out = [], by = {};
   for (const n of s.nodes) (by[n.rail] ??= []).push(n);

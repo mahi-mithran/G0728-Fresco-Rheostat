@@ -1,6 +1,6 @@
 import { LEVELS } from './levels.js';
 import { CHARGES, sameChargeRisks } from './charges.js';
-import { posOn, railMid, collisionWarnings } from './conveyors.js';
+import { posOn, railMid, collisionWarnings, upcomingSpawns } from './conveyors.js';
 import { speedOf, speedBand, turnScale, dialsForRail } from './rheostats.js';
 import { stiffness } from './plaster.js';
 const W = 960, H = 540;
@@ -55,6 +55,25 @@ export class Renderer {
       x.setLineDash([]); x.restore();
     }
     x.strokeStyle = th.glow; x.lineWidth = 4; x.beginPath(); x.arc(900, 270, 22, 0, 6.28); x.stroke();
+    if (s.total > 0 && s.delivered > 0) {
+      x.strokeStyle = '#ffe9a8'; x.lineWidth = 3;
+      x.beginPath(); x.arc(900, 270, 28, -Math.PI / 2, -Math.PI / 2 + (s.delivered / s.total) * 6.28); x.stroke();
+    }
+    if (s.fx.rings) for (const rg of s.fx.rings) {
+      x.save(); x.globalAlpha = lit * Math.max(0, rg.l / rg.maxL); x.strokeStyle = rg.c; x.lineWidth = 2.5;
+      x.beginPath(); x.arc(rg.x, rg.y, s.reduced ? rg.maxR * 0.65 : rg.r, 0, 6.28); x.stroke(); x.restore();
+    }
+    const seenRail = {};
+    for (const up of upcomingSpawns(s, 3)) {
+      if (seenRail[up.rail]) continue; seenRail[up.rail] = 1;
+      const r = s.net[up.rail], c = CHARGES[up.charge]; if (!r) continue;
+      const frac = 1 - up.remain / 3;
+      x.save(); x.globalAlpha = lit * (0.45 + frac * 0.5);
+      x.strokeStyle = c.color; x.lineWidth = 2; x.beginPath(); x.arc(r.x1 - 18, r.y1, 11, -Math.PI / 2, -Math.PI / 2 + frac * 6.28); x.stroke();
+      x.fillStyle = c.color; x.beginPath(); x.arc(r.x1 - 18, r.y1, 6, 0, 6.28); x.fill();
+      x.fillStyle = '#fff'; x.font = '8px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c.sym, r.x1 - 18, r.y1 + 0.5);
+      x.restore();
+    }
     if (!s.reduced && s.fx.trails) {
       for (const tr of s.fx.trails) {
         const a = Math.max(0, tr.l / 0.36);
