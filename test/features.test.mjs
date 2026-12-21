@@ -1,8 +1,8 @@
-import { createState, loadLevel, step } from '../src/game.js';
+import { Game, createState, loadLevel, step } from '../src/game.js';
 import { adjust, smoothDials, speedBand, turnScale, dialsForRail, speedOf } from '../src/rheostats.js';
 import { railMid, collisionWarnings, upcomingSpawns } from '../src/conveyors.js';
 import { sameChargeRisks } from '../src/charges.js';
-import { dryRemain, plasterPhase } from '../src/plaster.js';
+import { dryRemain, plasterPhase, canRefill } from '../src/plaster.js';
 
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -127,6 +127,21 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   s.dials[0].touched = true; s.dials[0].dryT = s.dials[0].dry - 0.01;
   step(s, 0.05);
   ok(s.dials[0].locked && s.fx.rings.some(rg => rg.c === '#c9c2b2'), 'F10: locking a dial spawns lime-dust ring');
+}
+
+// Feature 11: Plaster refill availability & feedback indicators
+{
+  const g = new Game({ scene() {}, hud() {} }, { draw() {} });
+  g.start(); loadLevel(g.s, 3); g.s.scene = 'playing'; // 1 refill supply
+  ok(!canRefill(g.s), 'F11: fresh untouched dial cannot be refilled');
+  g.act('refill');
+  ok(g.s.fx.f.some(f => f.text === 'STILL FRESH'), 'F11: refilling fresh dial shows STILL FRESH feedback');
+  g.s.dials[0].touched = true; g.s.dials[0].dryT = 15;
+  ok(canRefill(g.s), 'F11: drying dial with supply reports canRefill true');
+  g.act('refill');
+  ok(g.s.supply === 0 && g.s.fx.rings.some(rg => rg.c === '#f2e8cc'), 'F11: refill spawns fresh plaster wash ring');
+  g.act('refill');
+  ok(g.s.fx.f.some(f => f.text === 'NO PLASTER'), 'F11: refilling with empty supply shows NO PLASTER feedback');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');

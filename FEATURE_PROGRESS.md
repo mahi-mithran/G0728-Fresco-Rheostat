@@ -18,8 +18,8 @@
 | 07 | Collision proximity warning indicators | done | `8d349bc` | pushed | 24/24 main + 25/25 feat |
 | 08 | Same-charge arc warning lightning | done | `8b3bddd` | pushed | 24/24 main + 29/29 feat |
 | 09 | Incoming node spawn & delivery feedback | done | `c62e453` | pushed | 24/24 main + 32/32 feat |
-| 10 | Plaster drying & hardening visual animation | done | (this commit) | pending push | 24/24 main + 37/37 feat |
-| 11 | Plaster refill availability & feedback indicators | pending | — | — | — |
+| 10 | Plaster drying & hardening visual animation | done | `625f56e` | pushed | 24/24 main + 37/37 feat |
+| 11 | Plaster refill availability & feedback indicators | done | (this commit) | pending push | 24/24 main + 42/42 feat |
 | 12 | Chapel objective banner & danger status HUD | pending | — | — | — |
 | 13 | Level completion countdown bar & celebration | pending | — | — | — |
 | 14 | Enhanced failure summary & stat readout | pending | — | — | — |
@@ -37,5 +37,5 @@
 
 ## Notes
 
-- Next feature to implement: **Feature 11** (Plaster refill availability & feedback indicators).
+- Next feature to implement: **Feature 12** (Chapel objective banner & danger status HUD).
 - All original six levels, dial math, conveyor speeds, collision/arc rules, plaster locking/refills, horror atmosphere, controls, and reduced-effects support are preserved unchanged.

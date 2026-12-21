@@ -94,6 +94,13 @@ export class Game {
     else if (name === 'reset' && (play || s.scene === 'paused' || s.scene === 'over')) this.resetLevel();
     else if (play && name === 'select') s.sel = ((arg >= 100 ? arg - 100 : s.sel + arg) + s.dials.length) % s.dials.length;
     else if (play && name === 'adjust') { if (!adjust(s.dials[s.sel], arg.dir, arg.fine)) { const d = s.dials[s.sel]; float(s, d.x, d.y - 48, 'LOCKED', '#ddd'); } }
-    else if (play && name === 'refill') { const d = s.dials[s.sel]; if (refill(s)) float(s, d.x, d.y - 48, 'FRESH PLASTER', '#e8d9a8'); }
+    else if (play && name === 'refill') {
+      const d = s.dials[s.sel];
+      if (refill(s)) {
+        float(s, d.x, d.y - 48, 'FRESH PLASTER', '#e8d9a8');
+        burst(s, d.x, d.y, '#f2e8cc', 10);
+        s.fx.rings.push({ x: d.x, y: d.y, r: 18, maxR: 56, c: '#f2e8cc', l: 0.5, maxL: 0.5 });
+      } else float(s, d.x, d.y - 48, s.supply <= 0 ? 'NO PLASTER' : 'STILL FRESH', s.supply <= 0 ? '#ff9f9f' : '#c9c2b2');
+    }
   }
 }

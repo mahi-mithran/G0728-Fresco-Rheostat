@@ -2,7 +2,7 @@ import { LEVELS } from './levels.js';
 import { CHARGES, sameChargeRisks } from './charges.js';
 import { posOn, railMid, collisionWarnings, upcomingSpawns } from './conveyors.js';
 import { speedOf, speedBand, turnScale, dialsForRail } from './rheostats.js';
-import { stiffness, dryRemain, plasterPhase } from './plaster.js';
+import { stiffness, dryRemain, plasterPhase, canRefill } from './plaster.js';
 const W = 960, H = 540;
 export class Renderer {
   constructor(c) { this.x = c.getContext('2d'); }
@@ -117,7 +117,7 @@ export class Renderer {
       x.save(); x.strokeStyle = 'rgba(255,244,200,.72)'; x.lineWidth = 2;
       x.beginPath(); x.arc(lx, ly, 49 + pulse, 0, 6.28); x.stroke(); x.restore();
     }
-    s.dials.forEach((dl, i) => this.dial(dl, i === s.sel)); x.globalAlpha = 1;
+    s.dials.forEach((dl, i) => this.dial(dl, i === s.sel, canRefill(s, dl))); x.globalAlpha = 1;
     for (const p of s.fx.p) { x.globalAlpha = Math.max(0, p.l); x.fillStyle = p.c; x.fillRect(p.x, p.y, 3, 3); } x.globalAlpha = 1;
     x.font = 'bold 15px Georgia,serif'; x.textAlign = 'center';
     for (const f of s.fx.f) { x.globalAlpha = Math.min(1, f.l); x.fillStyle = f.color; x.fillText(f.text, f.x, f.y); } x.globalAlpha = 1;
@@ -130,7 +130,7 @@ export class Renderer {
     x.fillStyle = '#120a06'; for (const e of [-11, 11]) { x.beginPath(); x.ellipse(cx + e, cy - 6, 6, 4, 0, 0, 6.28); x.fill(); }
     x.fillStyle = '#e8dcc0'; for (const e of [-11, 11]) { x.beginPath(); x.arc(cx + e + Math.max(-3, Math.min(3, (tx - cx) / 120)) * turn, cy - 6, 1.5 + turn * 1.5, 0, 6.28); x.fill(); } x.globalAlpha = 1;
   }
-  dial(d, sel) {
+  dial(d, sel, refillReady = false) {
     const x = this.x, st = stiffness(d), r = 34, a = Math.round(216 - st * 60), b = Math.round(190 - st * 30);
     const g = x.createRadialGradient(d.x, d.y, 4, d.x, d.y, r + 10);
     g.addColorStop(0, 'rgb(' + a + ',' + b + ',' + Math.round(150 + st * 20) + ')'); g.addColorStop(1, 'rgb(' + (a - 70) + ',' + (b - 70) + ',' + (110 + Math.round(st * 20)) + ')');
@@ -177,6 +177,10 @@ export class Renderer {
     const scale = turnScale(d), phase = plasterPhase(d), remS = dryRemain(d);
     const sub = d.locked ? 'LOCKED' : Math.round(d.value * 100) + '% ' + band + (phase !== 'FRESH' && remS < 15 ? ' · ' + Math.ceil(remS) + 's' : '');
     x.fillStyle = '#e8d9a8'; x.font = 'bold 12px Georgia,serif'; x.textAlign = 'center'; x.fillText(d.id + ' ' + sub, d.x, d.y + r + 24);
+    if (sel && refillReady) {
+      x.fillStyle = '#f2e8cc'; x.font = 'bold 10px monospace'; x.textAlign = 'center';
+      x.fillText('SPACE: REFILL', d.x, d.y + r + 42);
+    }
     if (!d.locked && scale < 0.99) {
       const bw = 44; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(d.x - bw / 2, d.y + r + 29, bw, 4);
       x.fillStyle = scale < 0.5 ? '#ff8066' : '#e0b878'; x.fillRect(d.x - bw / 2, d.y + r + 29, bw * scale, 4);
