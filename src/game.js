@@ -10,7 +10,7 @@ export function loadLevel(s, i) {
   const lv = LEVELS[i];
   Object.assign(s, { level: i, health: 100, t: 0, timeLeft: lv.time, delivered: 0, total: lv.nodes.length, dials: makeDials(lv), sel: 0, supply: lv.refills || 0,
     nodes: [], pending: lv.nodes.map((n, k) => ({ ...n, id: k })), net: makeNet(lv), dread: makeDread(), cd: {}, clean: true, cause: '', reason: '',
-    levelScore: s.score, fx: { p: [], f: [], trails: [], shake: 0, selX: 0, selY: 0 }, doneT: 0, bonus: 0 });
+    levelScore: s.score, fx: { p: [], f: [], trails: [], arcs: [], shake: 0, selX: 0, selY: 0 }, doneT: 0, bonus: 0 });
   s.fx.selX = s.dials[0].x; s.fx.selY = s.dials[0].y;
   whisper(s.dread, i === 0 ? 'Turn the brass dial before the plaster sets.' : WHISPERS[i % 4]);
 }
@@ -33,7 +33,11 @@ export function step(s, dt) {
     if (e.type === 'deliver') { s.delivered++; s.score += 100; burst(s, e.x, e.y, '#ffe28a'); float(s, e.x, e.y - 20, '+100', '#ffe28a'); }
     else hurt(s, lv.hit, 'collisions', e.x, e.y, 'COLLISION');
   }
-  for (const [a] of arcPairs(s)) { const q = posOn(s.net[a.rail], a.p); hurt(s, lv.arc, 'arcs', q.x, q.y, 'ARC'); }
+  for (const [a, b] of arcPairs(s)) {
+    const q = posOn(s.net[a.rail], a.p), q2 = posOn(s.net[b.rail], b.p);
+    s.fx.arcs.push({ x1: q.x, y1: q.y, x2: q2.x, y2: q2.y, l: 0.45 });
+    hurt(s, lv.arc, 'arcs', q.x, q.y, 'ARC');
+  }
   updateDread(s.dread, dt, lv, s.health, s.reduced, s.t, lv.finale && s.total - s.delivered <= 4);
   if (!s.reduced) {
     for (const n of s.nodes) {
@@ -43,6 +47,8 @@ export function step(s, dt) {
     }
     if (s.fx.trails.length > 180) s.fx.trails.splice(0, s.fx.trails.length - 180);
   } else if (s.fx.trails.length) s.fx.trails.length = 0;
+  for (const ac of s.fx.arcs) ac.l -= dt;
+  s.fx.arcs = s.fx.arcs.filter(ac => ac.l > 0);
   for (const tr of s.fx.trails) tr.l -= dt;
   s.fx.trails = s.fx.trails.filter(tr => tr.l > 0);
   for (const p of s.fx.p) { p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt; }

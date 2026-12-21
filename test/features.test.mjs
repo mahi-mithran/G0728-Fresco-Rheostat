@@ -1,6 +1,7 @@
 import { createState, loadLevel, step } from '../src/game.js';
 import { adjust, smoothDials, speedBand, turnScale, dialsForRail, speedOf } from '../src/rheostats.js';
 import { railMid, collisionWarnings } from '../src/conveyors.js';
+import { sameChargeRisks } from '../src/charges.js';
 
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -85,6 +86,18 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(ws.length === 1 && ws[0].dist === 36 && Math.abs(ws[0].urgency - 0.5) < 0.01, 'F07: detects same-rail nodes within warning range with urgency');
   s.nodes[1].p = 250;
   ok(collisionWarnings(s, 72).length === 0, 'F07: distant or separate-rail nodes emit no warning');
+}
+
+// Feature 08: Same-charge arc warning lightning
+{
+  const s = createState(); loadLevel(s, 0); s.scene = 'playing'; s.pending = [];
+  s.nodes = [{ id: 1, rail: 'f0', charge: 1, p: 80 }, { id: 2, rail: 'f0', charge: 1, p: 240 }, { id: 3, rail: 'f1', charge: 1, p: 100 }];
+  ok(sameChargeRisks(s).length === 1, 'F08: sameChargeRisks detects same-charge pair without mutating cooldowns');
+  ok(Object.keys(s.cd).length === 0, 'F08: sameChargeRisks is side-effect free');
+  step(s, 0.05);
+  ok(s.fx.arcs.length === 1 && s.fx.arcs[0].l > 0, 'F08: arc hit spawns lightning bolt visual');
+  for (let i = 0; i < 12; i++) step(s, 0.05);
+  ok(s.fx.arcs.length === 0, 'F08: arc bolt fades out cleanly');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');

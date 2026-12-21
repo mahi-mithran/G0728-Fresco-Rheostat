@@ -1,5 +1,5 @@
 import { LEVELS } from './levels.js';
-import { CHARGES } from './charges.js';
+import { CHARGES, sameChargeRisks } from './charges.js';
 import { posOn, railMid, collisionWarnings } from './conveyors.js';
 import { speedOf, speedBand, turnScale, dialsForRail } from './rheostats.js';
 import { stiffness } from './plaster.js';
@@ -62,6 +62,23 @@ export class Renderer {
         x.beginPath(); x.arc(tr.x, tr.y, 3 + a * 4.5, 0, 6.28); x.fill();
       }
       x.globalAlpha = lit;
+    }
+    for (const [a, b] of sameChargeRisks(s)) {
+      const pa = posOn(s.net[a.rail], a.p), pb = posOn(s.net[b.rail], b.p);
+      x.save(); x.globalAlpha = lit * 0.65; x.strokeStyle = '#9fd2ff'; x.lineWidth = 2; x.setLineDash([5, 5]);
+      x.beginPath(); x.moveTo(pa.x, pa.y); x.lineTo(pb.x, pb.y); x.stroke(); x.setLineDash([]);
+      x.fillStyle = '#c4e2ff'; x.font = 'bold 10px monospace'; x.textAlign = 'center';
+      x.fillText('⚡ SAME', (pa.x + pb.x) / 2, (pa.y + pb.y) / 2 - 12); x.restore();
+    }
+    if (s.fx.arcs) for (const ac of s.fx.arcs) {
+      const alpha = Math.max(0, ac.l / 0.45), segs = 6;
+      x.save(); x.globalAlpha = lit * alpha; x.strokeStyle = '#d9f0ff'; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(ac.x1, ac.y1);
+      for (let i = 1; i < segs; i++) {
+        const t = i / segs, j = s.reduced ? 0 : Math.sin(s.t * 40 + i * 2.7) * 9;
+        x.lineTo(ac.x1 + (ac.x2 - ac.x1) * t + j, ac.y1 + (ac.y2 - ac.y1) * t - j * 0.6);
+      }
+      x.lineTo(ac.x2, ac.y2); x.stroke(); x.restore();
     }
     for (const w of collisionWarnings(s)) {
       const pa = posOn(s.net[w.a.rail], w.a.p), pb = posOn(s.net[w.b.rail], w.b.p);

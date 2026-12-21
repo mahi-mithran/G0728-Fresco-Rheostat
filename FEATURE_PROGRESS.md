@@ -15,8 +15,8 @@
 | 04 | Smooth dial selection reticle & lantern pan | done | `64a2032` | pushed | 24/24 main + 16/16 feat |
 | 05 | Conveyor live speed indicators | done | `c9f9420` | pushed | 24/24 main + 19/19 feat |
 | 06 | Node movement trails | done | `c1bb607` | pushed | 24/24 main + 23/23 feat |
-| 07 | Collision proximity warning indicators | done | (this commit) | pending push | 24/24 main + 25/25 feat |
-| 08 | Same-charge arc warning lightning | pending | — | — | — |
+| 07 | Collision proximity warning indicators | done | `8d349bc` | pushed | 24/24 main + 25/25 feat |
+| 08 | Same-charge arc warning lightning | done | (this commit) | pending push | 24/24 main + 29/29 feat |
 | 09 | Incoming node spawn & delivery feedback | pending | — | — | — |
 | 10 | Plaster drying & hardening visual animation | pending | — | — | — |
 | 11 | Plaster refill availability & feedback indicators | pending | — | — | — |
@@ -37,5 +37,5 @@
 
 ## Notes
 
-- Next feature to implement: **Feature 08** (Same-charge arc warning lightning).
+- Next feature to implement: **Feature 09** (Incoming node spawn & delivery feedback).
 - All original six levels, dial math, conveyor speeds, collision/arc rules, plaster locking/refills, horror atmosphere, controls, and reduced-effects support are preserved unchanged.
