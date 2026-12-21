@@ -14,6 +14,15 @@ const ui = {
   scene(s) {
     OV.forEach(n => { $(n).hidden = n !== s.scene; });
     document.body.dataset.theme = String(s.level);
+    if (s.scene === 'paused') {
+      $('pauseStats').innerHTML = '<span>Chapel</span><b>' + (s.level + 1) + ' · ' + LEVELS[s.level].name + '</b>'
+        + '<span>Score</span><b>' + s.score + '</b>'
+        + '<span>Nerve</span><b>' + Math.round(s.health) + '</b>'
+        + '<span>Time left</span><b>' + Math.ceil(s.timeLeft) + 's</b>'
+        + '<span>Delivered</span><b>' + s.delivered + ' / ' + s.total + '</b>'
+        + '<span>Plaster left</span><b>' + s.supply + '</b>';
+      $('fxPause').checked = s.reduced;
+    }
     if (s.scene === 'levelDone') {
       const b = s.bonusBreak || { time: 0, clean: 0, nerve: 0 };
       $('doneTxt').textContent = LEVELS[s.level].name + ' cleared. Bonus +' + s.bonus + ' (score ' + s.score + ').';
@@ -49,5 +58,7 @@ new Input($('cv'), document.body, (n, a) => {
   if (n === 'pick') { const i = game.s.dials.findIndex(d => Math.hypot(d.x - a.x, d.y - a.y) < 48); if (i >= 0) game.act('select', 100 + i); }
   else game.act(n, a);
 }, () => game.s.scene);
-$('fx').addEventListener('change', () => { game.s.reduced = $('fx').checked; });
+const syncFx = val => { game.s.reduced = val; $('fx').checked = val; if ($('fxPause')) $('fxPause').checked = val; };
+$('fx').addEventListener('change', () => syncFx($('fx').checked));
+$('fxPause').addEventListener('change', () => syncFx($('fxPause').checked));
 game.run();

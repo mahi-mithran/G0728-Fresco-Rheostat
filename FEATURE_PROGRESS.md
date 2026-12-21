@@ -22,8 +22,8 @@
 | 11 | Plaster refill availability & feedback indicators | done | `acf2a03` | pushed | 24/24 main + 42/42 feat |
 | 12 | Chapel objective banner & danger status HUD | done | `da51a95` | pushed | 24/24 main + 43/43 feat + PW ok |
 | 13 | Level completion countdown bar & celebration | done | `16c9130` | pushed | 24/24 main + 45/45 feat |
-| 14 | Enhanced failure summary & stat readout | done | (this commit) | pending push | 24/24 main + 46/46 feat |
-| 15 | Pause screen status snapshot & controls quick-ref | pending | — | — | — |
+| 14 | Enhanced failure summary & stat readout | done | `8b64c15` | pushed | 24/24 main + 46/46 feat |
+| 15 | Pause screen status snapshot & controls quick-ref | done | (this commit) | pending push | 24/24 main + 47/47 feat + PW ok |
 | 16 | Safe restart & reset level interaction | pending | — | — | — |
 | 17 | Procedural Web Audio SFX engine with mute toggle | pending | — | — | — |
 | 18 | Optional atmospheric drone & dread audio | pending | — | — | — |
@@ -37,5 +37,5 @@
 
 ## Notes
 
-- Next feature to implement: **Feature 15** (Pause screen status snapshot & controls quick-ref).
+- Next feature to implement: **Feature 16** (Safe restart & reset level interaction).
 - All original six levels, dial math, conveyor speeds, collision/arc rules, plaster locking/refills, horror atmosphere, controls, and reduced-effects support are preserved unchanged.

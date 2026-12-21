@@ -167,5 +167,17 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(s.hits >= 1 && s.arcsCount >= 1 && s.peakDread > 0, 'F14: failure diagnostics track hits, arcs, and peak dread');
 }
 
+// Feature 15: Pause freezes extended visual FX too
+{
+  const g = new Game({ scene() {}, hud() {} }, { draw() {} });
+  g.start(); g.s.pending = []; g.s.nodes = [{ id: 1, rail: 'f0', charge: 0, p: 40 }];
+  g.tick(0.05);
+  g.s.fx.rings.push({ x: 900, y: 270, r: 20, maxR: 60, c: '#ffe28a', l: 0.5, maxL: 0.5 });
+  g.act('pause');
+  const fxSnap = JSON.stringify([g.s.fx.trails, g.s.fx.rings, g.s.fx.selX]);
+  for (let i = 0; i < 20; i++) g.tick(0.05);
+  ok(g.s.scene === 'paused' && JSON.stringify([g.s.fx.trails, g.s.fx.rings, g.s.fx.selX]) === fxSnap, 'F15: pause freezes trails, rings, and lantern pan');
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');
 process.exit(fails ? 1 : 0);
