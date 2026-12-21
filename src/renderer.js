@@ -55,6 +55,14 @@ export class Renderer {
       x.setLineDash([]); x.restore();
     }
     x.strokeStyle = th.glow; x.lineWidth = 4; x.beginPath(); x.arc(900, 270, 22, 0, 6.28); x.stroke();
+    if (!s.reduced && s.fx.trails) {
+      for (const tr of s.fx.trails) {
+        const a = Math.max(0, tr.l / 0.36);
+        x.globalAlpha = lit * a * 0.42; x.fillStyle = tr.c;
+        x.beginPath(); x.arc(tr.x, tr.y, 3 + a * 4.5, 0, 6.28); x.fill();
+      }
+      x.globalAlpha = lit;
+    }
     for (const n of s.nodes) { const p = posOn(s.net[n.rail], n.p), c = CHARGES[n.charge]; x.fillStyle = c.color; x.strokeStyle = '#000'; x.lineWidth = 2; x.beginPath(); x.arc(p.x, p.y, 10, 0, 6.28); x.fill(); x.stroke(); x.fillStyle = '#fff'; x.font = '12px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c.sym, p.x, p.y + 1); }
     x.globalAlpha = d.black > 0 ? 0.18 : 1;
     if (d.black <= 0) {

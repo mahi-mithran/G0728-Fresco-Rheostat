@@ -63,5 +63,19 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(speedOf(s.dials, 'f1') === 60 && dialsForRail(s.dials, 'f1').length === 2, 'F05: shared rail speed product matches live badge math');
 }
 
+// Feature 06: Node movement trails
+{
+  const s = createState(); loadLevel(s, 0); s.scene = 'playing'; s.pending = [];
+  s.nodes = [{ id: 1, rail: 'f0', charge: 0, p: 40 }];
+  step(s, 0.05);
+  ok(s.fx.trails.length === 1, 'F06: moving node emits a fading trail dot');
+  for (let i = 0; i < 12; i++) step(s, 0.05);
+  ok(s.fx.trails.length > 0 && s.fx.trails.length <= 180, 'F06: trails fade and stay bounded');
+  s.reduced = true; step(s, 0.05);
+  ok(s.fx.trails.length === 0, 'F06: reduced effects clears and suppresses node trails');
+  s.reduced = false; s.dials[0].value = 0; step(s, 0.05);
+  ok(s.fx.trails.length === 0, 'F06: stopped rail emits no movement trail');
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');
 process.exit(fails ? 1 : 0);

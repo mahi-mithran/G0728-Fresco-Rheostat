@@ -1,7 +1,7 @@
 import { LEVELS } from './levels.js';
 import { makeDials, adjust, speedOf, smoothDials } from './rheostats.js';
 import { makeNet, moveNodes, posOn } from './conveyors.js';
-import { arcPairs } from './charges.js';
+import { CHARGES, arcPairs } from './charges.js';
 import { dry, refill } from './plaster.js';
 import { makeDread, bump, whisper, updateDread } from './dread.js';
 
@@ -10,7 +10,7 @@ export function loadLevel(s, i) {
   const lv = LEVELS[i];
   Object.assign(s, { level: i, health: 100, t: 0, timeLeft: lv.time, delivered: 0, total: lv.nodes.length, dials: makeDials(lv), sel: 0, supply: lv.refills || 0,
     nodes: [], pending: lv.nodes.map((n, k) => ({ ...n, id: k })), net: makeNet(lv), dread: makeDread(), cd: {}, clean: true, cause: '', reason: '',
-    levelScore: s.score, fx: { p: [], f: [], shake: 0, selX: 0, selY: 0 }, doneT: 0, bonus: 0 });
+    levelScore: s.score, fx: { p: [], f: [], trails: [], shake: 0, selX: 0, selY: 0 }, doneT: 0, bonus: 0 });
   s.fx.selX = s.dials[0].x; s.fx.selY = s.dials[0].y;
   whisper(s.dread, i === 0 ? 'Turn the brass dial before the plaster sets.' : WHISPERS[i % 4]);
 }
@@ -35,6 +35,16 @@ export function step(s, dt) {
   }
   for (const [a] of arcPairs(s)) { const q = posOn(s.net[a.rail], a.p); hurt(s, lv.arc, 'arcs', q.x, q.y, 'ARC'); }
   updateDread(s.dread, dt, lv, s.health, s.reduced, s.t, lv.finale && s.total - s.delivered <= 4);
+  if (!s.reduced) {
+    for (const n of s.nodes) {
+      if (speedOf(s.dials, n.rail) <= 10) continue;
+      const q = posOn(s.net[n.rail], n.p);
+      s.fx.trails.push({ x: q.x, y: q.y, c: CHARGES[n.charge].color, l: 0.36 });
+    }
+    if (s.fx.trails.length > 180) s.fx.trails.splice(0, s.fx.trails.length - 180);
+  } else if (s.fx.trails.length) s.fx.trails.length = 0;
+  for (const tr of s.fx.trails) tr.l -= dt;
+  s.fx.trails = s.fx.trails.filter(tr => tr.l > 0);
   for (const p of s.fx.p) { p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt; }
   s.fx.p = s.fx.p.filter(p => p.l > 0);
   for (const f of s.fx.f) { f.y -= 20 * dt; f.l -= dt; }
