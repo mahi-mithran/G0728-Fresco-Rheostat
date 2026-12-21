@@ -2,7 +2,7 @@ import { LEVELS } from './levels.js';
 import { CHARGES, sameChargeRisks } from './charges.js';
 import { posOn, railMid, collisionWarnings, upcomingSpawns } from './conveyors.js';
 import { speedOf, speedBand, turnScale, dialsForRail } from './rheostats.js';
-import { stiffness } from './plaster.js';
+import { stiffness, dryRemain, plasterPhase } from './plaster.js';
 const W = 960, H = 540;
 export class Renderer {
   constructor(c) { this.x = c.getContext('2d'); }
@@ -135,6 +135,23 @@ export class Renderer {
     const g = x.createRadialGradient(d.x, d.y, 4, d.x, d.y, r + 10);
     g.addColorStop(0, 'rgb(' + a + ',' + b + ',' + Math.round(150 + st * 20) + ')'); g.addColorStop(1, 'rgb(' + (a - 70) + ',' + (b - 70) + ',' + (110 + Math.round(st * 20)) + ')');
     x.fillStyle = g; x.beginPath(); x.arc(d.x, d.y, r + 10, 0, 6.28); x.fill();
+    if (d.touched && !d.locked) {
+      const rem = 1 - st;
+      x.strokeStyle = st > 0.75 ? '#d06f5a' : st > 0.45 ? '#e0b168' : '#e8d9a8';
+      x.lineWidth = 3.5; x.beginPath();
+      x.arc(d.x, d.y, r + 7, -Math.PI / 2, -Math.PI / 2 + rem * 6.28); x.stroke();
+    }
+    if (st >= 0.3) {
+      const cracks = d.locked ? 6 : st >= 0.8 ? 5 : st >= 0.55 ? 3 : 2;
+      x.save(); x.strokeStyle = 'rgba(42,32,22,.68)'; x.lineWidth = 1.4;
+      for (let i = 0; i < cracks; i++) {
+        const ca = (i * 1.15 + 0.4), cr0 = r + 1, cr1 = r + 4 + st * 6;
+        x.beginPath(); x.moveTo(d.x + Math.cos(ca) * cr0, d.y + Math.sin(ca) * cr0);
+        x.lineTo(d.x + Math.cos(ca + 0.12) * ((cr0 + cr1) / 2), d.y + Math.sin(ca + 0.12) * ((cr0 + cr1) / 2));
+        x.lineTo(d.x + Math.cos(ca - 0.06) * cr1, d.y + Math.sin(ca - 0.06) * cr1); x.stroke();
+      }
+      x.restore();
+    }
     x.strokeStyle = d.locked ? '#777' : '#c9983a'; x.lineWidth = 6; x.beginPath(); x.arc(d.x, d.y, r, 0, 6.28); x.stroke();
     if (sel) {
       x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 1.5; x.setLineDash([6, 4]); x.beginPath(); x.arc(d.x, d.y, r + 14, 0, 6.28); x.stroke(); x.setLineDash([]);
@@ -157,7 +174,8 @@ export class Renderer {
       x.beginPath(); x.arc(d.x, d.y, r, startA, ang); x.stroke(); x.globalAlpha = 1;
     }
     x.strokeStyle = '#2b1d0c'; x.lineWidth = 4; x.beginPath(); x.moveTo(d.x, d.y); x.lineTo(d.x + Math.cos(ang) * (r - 6), d.y + Math.sin(ang) * (r - 6)); x.stroke();
-    const scale = turnScale(d), sub = d.locked ? 'LOCKED' : Math.round(d.value * 100) + '% ' + band;
+    const scale = turnScale(d), phase = plasterPhase(d), remS = dryRemain(d);
+    const sub = d.locked ? 'LOCKED' : Math.round(d.value * 100) + '% ' + band + (phase !== 'FRESH' && remS < 15 ? ' · ' + Math.ceil(remS) + 's' : '');
     x.fillStyle = '#e8d9a8'; x.font = 'bold 12px Georgia,serif'; x.textAlign = 'center'; x.fillText(d.id + ' ' + sub, d.x, d.y + r + 24);
     if (!d.locked && scale < 0.99) {
       const bw = 44; x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(d.x - bw / 2, d.y + r + 29, bw, 4);

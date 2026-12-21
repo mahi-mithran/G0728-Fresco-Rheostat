@@ -25,7 +25,12 @@ function hurt(s, amt, cause, x, y, label) {
 export function step(s, dt) {
   const lv = LEVELS[s.level];
   s.t += dt; s.timeLeft -= dt;
-  for (const d of dry(s.dials, dt)) { whisper(s.dread, 'The plaster sets. ' + d.id + ' will not move.'); float(s, d.x, d.y - 48, 'LOCKED', '#ddd'); }
+  for (const d of dry(s.dials, dt)) {
+    whisper(s.dread, 'The plaster sets. ' + d.id + ' will not move.');
+    float(s, d.x, d.y - 48, 'LOCKED', '#ddd');
+    burst(s, d.x, d.y, '#c9c2b2', 14);
+    s.fx.rings.push({ x: d.x, y: d.y, r: 24, maxR: 58, c: '#c9c2b2', l: 0.55, maxL: 0.55 });
+  }
   smoothDials(s.dials, dt, s.reduced);
   const sd = s.dials[s.sel], sk = s.reduced ? 1 : Math.min(1, dt * 12);
   s.fx.selX += (sd.x - s.fx.selX) * sk; s.fx.selY += (sd.y - s.fx.selY) * sk;

@@ -2,6 +2,7 @@ import { createState, loadLevel, step } from '../src/game.js';
 import { adjust, smoothDials, speedBand, turnScale, dialsForRail, speedOf } from '../src/rheostats.js';
 import { railMid, collisionWarnings, upcomingSpawns } from '../src/conveyors.js';
 import { sameChargeRisks } from '../src/charges.js';
+import { dryRemain, plasterPhase } from '../src/plaster.js';
 
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
@@ -110,6 +111,22 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(s.fx.rings.length === 1 && s.fx.rings[0].c === '#ffe28a', 'F09: node delivery emits golden oculus ripple ring');
   for (let i = 0; i < 16; i++) step(s, 0.05);
   ok(s.fx.rings.length === 0, 'F09: delivery ripple ring decays cleanly');
+}
+
+// Feature 10: Plaster drying & hardening visual animation
+{
+  const fresh = { touched: false, locked: false, dryT: 0, dry: 40 };
+  const drying = { touched: true, locked: false, dryT: 10, dry: 40 };
+  const stiff = { touched: true, locked: false, dryT: 30, dry: 40 };
+  const locked = { touched: true, locked: true, dryT: 40, dry: 40 };
+  ok(plasterPhase(fresh) === 'FRESH' && dryRemain(fresh) === 40, 'F10: untouched dial reports FRESH phase');
+  ok(plasterPhase(drying) === 'DRYING' && dryRemain(drying) === 30, 'F10: drying dial reports DRYING phase and remaining time');
+  ok(plasterPhase(stiff) === 'STIFF' && dryRemain(stiff) === 10, 'F10: half-set dial reports STIFF phase');
+  ok(plasterPhase(locked) === 'LOCKED' && dryRemain(locked) === 0, 'F10: locked dial reports LOCKED phase and 0s remaining');
+  const s = createState(); loadLevel(s, 3); s.scene = 'playing'; s.pending = [];
+  s.dials[0].touched = true; s.dials[0].dryT = s.dials[0].dry - 0.01;
+  step(s, 0.05);
+  ok(s.dials[0].locked && s.fx.rings.some(rg => rg.c === '#c9c2b2'), 'F10: locking a dial spawns lime-dust ring');
 }
 
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');
