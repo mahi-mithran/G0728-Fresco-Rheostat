@@ -13,8 +13,9 @@ export class Renderer {
     let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.bg[0]); g.addColorStop(1, th.bg[1]); x.fillStyle = g; x.fillRect(-20, -20, W + 40, H + 40);
     x.strokeStyle = 'rgba(255,255,255,.05)'; x.lineWidth = 2;
     for (let i = 0; i < 9; i++) { x.beginPath(); x.moveTo(W / 2, -40); x.quadraticCurveTo(i * 120, H * 0.6, i * 120, H); x.stroke(); }
-    for (let i = 0; i < 5; i++) this.face(120 + i * 180, 62, d.faces, sel.x);
-    const R = lv.lantern * d.flick; g = x.createRadialGradient(sel.x, sel.y, R * 0.2, sel.x, sel.y, R);
+    const lx = s.fx.selX ?? sel.x, ly = s.fx.selY ?? sel.y;
+    for (let i = 0; i < 5; i++) this.face(120 + i * 180, 62, d.faces, lx);
+    const R = lv.lantern * d.flick; g = x.createRadialGradient(lx, ly, R * 0.2, lx, ly, R);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)'); x.fillStyle = g; x.fillRect(-20, -20, W + 40, H + 40);
     const lit = d.black > 0 ? 0.05 : 1; x.globalAlpha = lit;
     for (const r of Object.values(s.net)) {
@@ -38,7 +39,13 @@ export class Renderer {
     }
     x.strokeStyle = th.glow; x.lineWidth = 4; x.beginPath(); x.arc(900, 270, 22, 0, 6.28); x.stroke();
     for (const n of s.nodes) { const p = posOn(s.net[n.rail], n.p), c = CHARGES[n.charge]; x.fillStyle = c.color; x.strokeStyle = '#000'; x.lineWidth = 2; x.beginPath(); x.arc(p.x, p.y, 10, 0, 6.28); x.fill(); x.stroke(); x.fillStyle = '#fff'; x.font = '12px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c.sym, p.x, p.y + 1); }
-    x.globalAlpha = d.black > 0 ? 0.18 : 1; s.dials.forEach((dl, i) => this.dial(dl, i === s.sel)); x.globalAlpha = 1;
+    x.globalAlpha = d.black > 0 ? 0.18 : 1;
+    if (d.black <= 0) {
+      const pulse = s.reduced ? 0 : Math.sin(s.t * 4) * 2;
+      x.save(); x.strokeStyle = 'rgba(255,244,200,.72)'; x.lineWidth = 2;
+      x.beginPath(); x.arc(lx, ly, 49 + pulse, 0, 6.28); x.stroke(); x.restore();
+    }
+    s.dials.forEach((dl, i) => this.dial(dl, i === s.sel)); x.globalAlpha = 1;
     for (const p of s.fx.p) { x.globalAlpha = Math.max(0, p.l); x.fillStyle = p.c; x.fillRect(p.x, p.y, 3, 3); } x.globalAlpha = 1;
     x.font = 'bold 15px Georgia,serif'; x.textAlign = 'center';
     for (const f of s.fx.f) { x.globalAlpha = Math.min(1, f.l); x.fillStyle = f.color; x.fillText(f.text, f.x, f.y); } x.globalAlpha = 1;
@@ -58,7 +65,7 @@ export class Renderer {
     x.fillStyle = g; x.beginPath(); x.arc(d.x, d.y, r + 10, 0, 6.28); x.fill();
     x.strokeStyle = d.locked ? '#777' : '#c9983a'; x.lineWidth = 6; x.beginPath(); x.arc(d.x, d.y, r, 0, 6.28); x.stroke();
     if (sel) {
-      x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(d.x, d.y, r + 14, 0, 6.28); x.stroke();
+      x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 1.5; x.setLineDash([6, 4]); x.beginPath(); x.arc(d.x, d.y, r + 14, 0, 6.28); x.stroke(); x.setLineDash([]);
       x.fillStyle = 'rgba(20,12,5,.82)'; x.fillRect(d.x - 36, d.y - r - 30, 72, 16);
       x.strokeStyle = '#ffe28a'; x.lineWidth = 1; x.strokeRect(d.x - 36, d.y - r - 30, 72, 16);
       x.fillStyle = '#ffe9a8'; x.font = 'bold 10px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';

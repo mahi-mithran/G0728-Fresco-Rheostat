@@ -41,5 +41,16 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(dialsForRail(s.dials, 'missing').length === 0, 'F03: unknown rail returns empty list');
 }
 
+// Feature 04: Smooth dial selection reticle & lantern pan
+{
+  const s = createState();
+  loadLevel(s, 1); // 3 dials
+  ok(s.fx.selX === s.dials[0].x && s.fx.selY === s.dials[0].y, 'F04: lantern anchor initializes on first dial');
+  s.sel = 2; step(s, 0.05);
+  ok(s.fx.selX > s.dials[0].x && s.fx.selX < s.dials[2].x, 'F04: lantern anchor pans smoothly toward newly selected dial');
+  s.reduced = true; step(s, 0.05);
+  ok(s.fx.selX === s.dials[2].x && s.fx.selY === s.dials[2].y, 'F04: reduced effects snaps lantern anchor instantly');
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');
 process.exit(fails ? 1 : 0);
