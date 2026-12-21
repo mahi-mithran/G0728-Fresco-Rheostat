@@ -10,7 +10,7 @@ export function loadLevel(s, i) {
   const lv = LEVELS[i];
   Object.assign(s, { level: i, health: 100, t: 0, timeLeft: lv.time, delivered: 0, total: lv.nodes.length, dials: makeDials(lv), sel: 0, supply: lv.refills || 0,
     nodes: [], pending: lv.nodes.map((n, k) => ({ ...n, id: k })), net: makeNet(lv), dread: makeDread(), cd: {}, clean: true, cause: '', reason: '',
-    levelScore: s.score, fx: { p: [], f: [], trails: [], arcs: [], rings: [], shake: 0, selX: 0, selY: 0 }, doneT: 0, bonus: 0 });
+    levelScore: s.score, fx: { p: [], f: [], trails: [], arcs: [], rings: [], shake: 0, selX: 0, selY: 0 }, doneT: 0, bonus: 0, peakDread: 0, hits: 0, arcsCount: 0 });
   s.fx.selX = s.dials[0].x; s.fx.selY = s.dials[0].y;
   whisper(s.dread, i === 0 ? 'Turn the brass dial before the plaster sets.' : WHISPERS[i % 4]);
 }
@@ -19,6 +19,7 @@ const burst = (s, x, y, c, n = 12) => { for (let i = 0; i < n; i++) { const a = 
 const float = (s, x, y, text, color) => s.fx.f.push({ x, y, text, color, l: 1.6 });
 function hurt(s, amt, cause, x, y, label) {
   s.health -= amt; s.cause = cause; s.clean = false; bump(s.dread, cause === 'arcs' ? 0.18 : 0.14);
+  if (cause === 'arcs') s.arcsCount = (s.arcsCount || 0) + 1; else s.hits = (s.hits || 0) + 1;
   s.fx.shake = 0.6; burst(s, x, y, cause === 'arcs' ? '#9fd2ff' : '#ffb347'); float(s, x, y - 16, label, '#ff8a80');
   whisper(s.dread, cause === 'arcs' ? 'Like charges shriek on the same rail.' : 'Tiles grind together. It hears you.');
 }
@@ -44,6 +45,7 @@ export function step(s, dt) {
     hurt(s, lv.arc, 'arcs', q.x, q.y, 'ARC');
   }
   updateDread(s.dread, dt, lv, s.health, s.reduced, s.t, lv.finale && s.total - s.delivered <= 4);
+  if (s.dread.v > (s.peakDread || 0)) s.peakDread = s.dread.v;
   if (!s.reduced) {
     for (const n of s.nodes) {
       if (speedOf(s.dials, n.rail) <= 10) continue;

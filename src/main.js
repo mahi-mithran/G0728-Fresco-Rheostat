@@ -5,6 +5,11 @@ import { LEVELS } from './levels.js';
 const $ = id => document.getElementById(id);
 const OV = ['menu', 'paused', 'levelDone', 'over', 'win'];
 const REASON = { collisions: 'Too many collisions. The tiles shattered.', arcs: 'Arc overload. Like charges shared a rail.', time: 'The night ran out before the fresco was done.' };
+const TIP = {
+  collisions: 'Tip: stagger feeder speeds before tiles meet at the trunk junction.',
+  arcs: 'Tip: hold one feeder back with Shift + Left so matching symbols never share a rail.',
+  time: 'Tip: raise the trunk dial slightly once tiles clear the merge.',
+};
 const ui = {
   scene(s) {
     OV.forEach(n => { $(n).hidden = n !== s.scene; });
@@ -14,7 +19,15 @@ const ui = {
       $('doneTxt').textContent = LEVELS[s.level].name + ' cleared. Bonus +' + s.bonus + ' (score ' + s.score + ').';
       $('doneBreak').innerHTML = '<span>Time bonus</span><b>+' + b.time + '</b><span>Clean run bonus</span><b>+' + b.clean + '</b><span>Nerve bonus</span><b>+' + b.nerve + '</b>';
     }
-    if (s.scene === 'over') $('overTxt').textContent = REASON[s.reason] || 'The dome claims you.';
+    if (s.scene === 'over') {
+      $('overTxt').textContent = REASON[s.reason] || 'The dome claims you.';
+      $('overStats').innerHTML = '<span>Chapel</span><b>' + (s.level + 1) + ' · ' + LEVELS[s.level].name + '</b>'
+        + '<span>Delivered</span><b>' + s.delivered + ' / ' + s.total + '</b>'
+        + '<span>Elapsed</span><b>' + Math.round(s.t) + 's</b>'
+        + '<span>Collisions / Arcs</span><b>' + (s.hits || 0) + ' / ' + (s.arcsCount || 0) + '</b>'
+        + '<span>Peak dread</span><b>' + Math.round((s.peakDread || 0) * 100) + '%</b>';
+      $('overTip').textContent = TIP[s.reason] || 'Tip: watch incoming spawn pips at the rail entrances.';
+    }
     if (s.scene === 'win') $('winTxt').textContent = 'Dawn reaches the oculus. Final score ' + s.score + '.';
     $('winBox').classList.toggle('glow', s.scene === 'win' && !s.reduced);
     const b = document.querySelector('#' + s.scene + ' button'); (b || $('cv')).focus();

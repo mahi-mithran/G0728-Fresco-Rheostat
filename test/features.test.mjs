@@ -159,5 +159,13 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++
   ok(s.bonusBreak.clean === 200 && s.fx.rings.some(rg => rg.maxR === 120), 'F13: clean completion grants clean bonus and celebration ring');
 }
 
+// Feature 14: Failure summary stats tracking
+{
+  const s = createState(); loadLevel(s, 0); s.scene = 'playing'; s.pending = [];
+  s.nodes = [{ id: 1, rail: 'f0', charge: 0, p: 100 }, { id: 2, rail: 'f0', charge: 0, p: 105 }];
+  step(s, 0.05);
+  ok(s.hits >= 1 && s.arcsCount >= 1 && s.peakDread > 0, 'F14: failure diagnostics track hits, arcs, and peak dread');
+}
+
 console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');
 process.exit(fails ? 1 : 0);
