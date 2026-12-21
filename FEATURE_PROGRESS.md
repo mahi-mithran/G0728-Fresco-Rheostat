@@ -1,0 +1,41 @@
+# G0728 Fresco Rheostat — 25-Feature Progress Log
+
+- **Repository:** https://github.com/mahi-mithran/G0728-Fresco-Rheostat
+- **Branch:** `main`
+- **Baseline Commit:** `03306f45619d614d3c9f9bdf2bf4b4347a8ca379` (`03306f4` — Add Fresco Rheostat game)
+- **Date Started:** 2026-12-21
+
+## Planned & Executed Features
+
+| # | Feature | Status | Commit | Push | Tests |
+|---|---------|--------|--------|------|-------|
+| 01 | Rheostat dial needle smoothing | done | (this commit) | pending push | 24/24 main + 6/6 F01 + console ok |
+| 02 | Dial stiffness & speed-band feedback | pending | — | — | — |
+| 03 | Selected dial rail highlighting | pending | — | — | — |
+| 04 | Smooth dial selection reticle & lantern pan | pending | — | — | — |
+| 05 | Conveyor live speed indicators | pending | — | — | — |
+| 06 | Node movement trails | pending | — | — | — |
+| 07 | Collision proximity warning indicators | pending | — | — | — |
+| 08 | Same-charge arc warning lightning | pending | — | — | — |
+| 09 | Incoming node spawn & delivery feedback | pending | — | — | — |
+| 10 | Plaster drying & hardening visual animation | pending | — | — | — |
+| 11 | Plaster refill availability & feedback indicators | pending | — | — | — |
+| 12 | Chapel objective banner & danger status HUD | pending | — | — | — |
+| 13 | Level completion countdown bar & celebration | pending | — | — | — |
+| 14 | Enhanced failure summary & stat readout | pending | — | — | — |
+| 15 | Pause screen status snapshot & controls quick-ref | pending | — | — | — |
+| 16 | Safe restart & reset level interaction | pending | — | — | — |
+| 17 | Procedural Web Audio SFX engine with mute toggle | pending | — | — | — |
+| 18 | Optional atmospheric drone & dread audio | pending | — | — | — |
+| 19 | Improved horror ambience & dome atmosphere | pending | — | — | — |
+| 20 | Blackout visual feedback & memory guides | pending | — | — | — |
+| 21 | Keyboard control improvements | pending | — | — | — |
+| 22 | Mobile touch-control improvements | pending | — | — | — |
+| 23 | Responsive layout & canvas framing improvements | pending | — | — | — |
+| 24 | Persistent best scores, chapel times & player statistics | pending | — | — | — |
+| 25 | Accessibility, keyboard focus & performance optimizations | pending | — | — | — |
+
+## Notes
+
+- Next feature to implement: **Feature 02** (Dial stiffness & speed-band feedback).
+- All original six levels, dial math, conveyor speeds, collision/arc rules, plaster locking/refills, horror atmosphere, controls, and reduced-effects support are preserved unchanged.

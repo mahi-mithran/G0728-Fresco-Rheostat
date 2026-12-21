@@ -1,5 +1,5 @@
 import { LEVELS } from './levels.js';
-import { makeDials, adjust, speedOf } from './rheostats.js';
+import { makeDials, adjust, speedOf, smoothDials } from './rheostats.js';
 import { makeNet, moveNodes, posOn } from './conveyors.js';
 import { arcPairs } from './charges.js';
 import { dry, refill } from './plaster.js';
@@ -25,6 +25,7 @@ export function step(s, dt) {
   const lv = LEVELS[s.level];
   s.t += dt; s.timeLeft -= dt;
   for (const d of dry(s.dials, dt)) { whisper(s.dread, 'The plaster sets. ' + d.id + ' will not move.'); float(s, d.x, d.y - 48, 'LOCKED', '#ddd'); }
+  smoothDials(s.dials, dt, s.reduced);
   for (const e of moveNodes(s, dt, r => speedOf(s.dials, r))) {
     if (e.type === 'deliver') { s.delivered++; s.score += 100; burst(s, e.x, e.y, '#ffe28a'); float(s, e.x, e.y - 20, '+100', '#ffe28a'); }
     else hurt(s, lv.hit, 'collisions', e.x, e.y, 'COLLISION');

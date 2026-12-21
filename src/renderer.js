@@ -44,7 +44,8 @@ export class Renderer {
     x.fillStyle = g; x.beginPath(); x.arc(d.x, d.y, r + 10, 0, 6.28); x.fill();
     x.strokeStyle = d.locked ? '#777' : '#c9983a'; x.lineWidth = 6; x.beginPath(); x.arc(d.x, d.y, r, 0, 6.28); x.stroke();
     if (sel) { x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.arc(d.x, d.y, r + 14, 0, 6.28); x.stroke(); }
-    const ang = (-225 + d.value * 270) * Math.PI / 180; x.strokeStyle = '#2b1d0c'; x.lineWidth = 4; x.beginPath(); x.moveTo(d.x, d.y); x.lineTo(d.x + Math.cos(ang) * (r - 6), d.y + Math.sin(ang) * (r - 6)); x.stroke();
+    const dv = d.displayValue ?? d.value;
+    const ang = (-225 + dv * 270) * Math.PI / 180; x.strokeStyle = '#2b1d0c'; x.lineWidth = 4; x.beginPath(); x.moveTo(d.x, d.y); x.lineTo(d.x + Math.cos(ang) * (r - 6), d.y + Math.sin(ang) * (r - 6)); x.stroke();
     x.fillStyle = '#e8d9a8'; x.font = 'bold 12px Georgia,serif'; x.textAlign = 'center'; x.fillText(d.id + (d.locked ? ' LOCKED' : ' ' + Math.round(d.value * 100) + '%'), d.x, d.y + r + 24);
   }
 }

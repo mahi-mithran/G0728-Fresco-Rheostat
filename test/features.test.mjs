@@ -1,0 +1,27 @@
+import { createState, loadLevel, step } from '../src/game.js';
+import { adjust, smoothDials } from '../src/rheostats.js';
+
+let fails = 0;
+const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+
+// Feature 01: Rheostat dial needle smoothing
+{
+  const s = createState();
+  loadLevel(s, 0);
+  const d = s.dials[0];
+  ok(d.displayValue === 0.5, 'F01: dial starts with displayValue matching value');
+  adjust(d, 1); adjust(d, 1); adjust(d, 1); adjust(d, 1);
+  ok(d.value > 0.5 && d.displayValue === 0.5, 'F01: adjust changes logical value before smoothing tick');
+  smoothDials(s.dials, 0.05, false);
+  ok(d.displayValue > 0.5 && d.displayValue < d.value, 'F01: smoothDials eases displayValue partway toward target');
+  for (let i = 0; i < 40; i++) smoothDials(s.dials, 0.05, false);
+  ok(d.displayValue === d.value, 'F01: displayValue settles cleanly onto target value');
+  adjust(d, -1); adjust(d, -1);
+  smoothDials(s.dials, 0.01, true);
+  ok(d.displayValue === d.value, 'F01: reduced-effects instant mode snaps displayValue immediately');
+  step(s, 0.05);
+  ok(typeof d.displayValue === 'number', 'F01: step updates dial displayValue safely');
+}
+
+console.log(fails ? fails + ' FAILED' : 'ALL FEATURE TESTS PASSED');
+process.exit(fails ? 1 : 0);
